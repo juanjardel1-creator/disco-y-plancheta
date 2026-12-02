@@ -1,0 +1,2404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2b2420">
+<meta name="description" content="Recetario de comidas al disco y a la plancheta">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Disco y Plancheta">
+<title>Disco y Plancheta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cocinero de campo, cálido y directo, sin vueltas.
+   IDEA: el cuaderno engrasado que vive al lado del fogón, con fichas por plato.
+   PICTURE: un disco de arado humeando sobre el fuego, en la banda de hierro.
+   COLOUR and TYPE: hierro oscuro, brasa roja dominante, verde chimichurri de acento; Alfa Slab One + Archivo.
+   LAYOUT: banda de cabecera, pestañas, fichas en grilla; la receta abre a pantalla completa. */
+:root{color-scheme:light dark;
+--bg:light-dark(#faf6f1,#16110e);--ink:light-dark(#241a14,#f3e9df);--paper:light-dark(#fff,#221a15);
+--brasa:light-dark(#b8321a,#ec6a47);--brasaBg:light-dark(#b8321a,#a92e18);--hierro:#2b2420;--verde:light-dark(#3f6e1a,#94c95a);
+--line:light-dark(#e7dccf,#3b3029);--muted:light-dark(#6c5f54,#b9a99a);--soft:light-dark(#f3ebe2,#2b221c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--verde);outline-offset:2px}
+a{color:var(--brasa)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+header{background:radial-gradient(120% 140% at 85% 110%,#7a2412 0%,#3a1d14 38%,var(--hierro) 70%);color:#f6ece2}
+.hd{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:20px;min-height:230px}
+.hd h1{font-size:clamp(34px,6vw,58px)}
+.hd p{margin:10px 0 0;max-width:46ch;color:#e3cfc0}
+.hd svg{width:100%;max-height:250px;display:block}
+.fl{transform-origin:50% 100%;animation:fl 1.6s ease-in-out infinite alternate}
+.fl.b{animation-duration:1.15s;animation-delay:-.4s}
+@keyframes fl{from{transform:scaleY(.86) skewX(-3deg)}to{transform:scaleY(1.08) skewX(3deg)}}
+@media(prefers-reduced-motion:reduce){.fl{animation:none}}
+nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px;overflow-x:auto}
+.tabs button{flex:none;border:0;background:none;padding:14px 16px;min-height:48px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent}
+.tabs button.on{color:var(--brasa);border-color:var(--brasa)}
+.badge{display:inline-block;min-width:22px;padding:0 6px;border-radius:11px;background:var(--brasaBg);color:#fff;font-size:13px;margin-left:4px}
+main.wrap{padding-top:22px;padding-bottom:80px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:0;border-radius:10px;padding:11px 16px;min-height:44px;background:var(--brasaBg);color:#fff;font-weight:700}
+.btn.s{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.btn.v{background:var(--verde);color:light-dark(#fff,#16110e)}
+.btn:disabled{opacity:.5}
+input[type=text],input[type=search],input[type=number],input[type=url],select,textarea{font-size:16px;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:110px;resize:vertical}
+label{font-weight:600;font-size:14px;display:block;margin-bottom:4px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px}
+.chip{flex:none;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:40px;font-size:15px}
+.chip.on{background:var(--hierro);color:#fff;border-color:var(--hierro)}
+:root:not([data-theme=light]) .chip.on{background:light-dark(var(--hierro),#f3e9df);color:light-dark(#fff,#16110e)}
+.filt{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,2fr) repeat(3,minmax(0,1fr));gap:10px;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:14px}
+.card{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;text-align:left;display:flex;flex-direction:column;gap:8px;min-height:170px;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.card h3{font-size:20px;padding-right:36px}
+.card .k{font-size:13px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.tag{font-size:13px;padding:2px 9px;border-radius:999px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.tag.d{background:var(--brasaBg);color:#fff;border-color:transparent}
+.tag.p{background:var(--hierro);color:#fff;border-color:transparent}
+.tag.g{color:var(--verde);border-color:currentColor;background:none}
+.star{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;background:none;padding:8px}
+.star svg{width:24px;height:24px}
+.muted{color:var(--muted)}
+.empty{padding:40px 10px;text-align:center;color:var(--muted)}
+.det{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:26px;margin-top:16px}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+.box+.box{margin-top:14px}
+.det h1{font-size:clamp(30px,5vw,46px)}
+.det h2{font-size:22px;margin-bottom:10px}
+.ing{list-style:none;margin:0;padding:0}
+.ing li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.ing li b{white-space:nowrap;text-align:right}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:4px 0 16px 48px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:34px;height:34px;border-radius:50%;background:var(--brasaBg);color:#fff;display:grid;place-items:center;font-weight:700}
+.tm{border:1px solid var(--verde);color:var(--verde);background:none;border-radius:8px;padding:6px 10px;min-height:36px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
+.tm.run{background:var(--verde);color:light-dark(#fff,#16110e)}
+.com{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.st{background:var(--soft);border-radius:12px;padding:10px;text-align:center}
+.st span{display:block;font-size:13px;color:var(--muted)}
+.st div{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px}
+.st button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--paper);font-size:20px;font-weight:700}
+.st b{font-size:24px;min-width:28px;font-variant-numeric:tabular-nums}
+.vid{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.shop h3{font-family:Archivo,sans-serif;font-weight:700;font-size:16px;margin:16px 0 6px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.shop label{display:flex;gap:10px;align-items:center;font-weight:400;font-size:16px;padding:7px 0;border-bottom:1px dashed var(--line);margin:0}
+.shop input{width:22px;height:22px;flex:none;accent-color:var(--verde)}
+.shop label.ok span{text-decoration:line-through;color:var(--muted)}
+.shop label span{flex:1}.shop label b{white-space:nowrap}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(10,6,4,.6);display:none;align-items:center;justify-content:center;padding:14px}
+.ov.on{display:flex}
+.dlg{background:var(--bg);border-radius:16px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:22px}
+.dlg h2{font-size:26px;margin-bottom:12px}
+#cook{position:fixed;inset:0;z-index:60;background:var(--hierro);color:#f6ece2;display:none;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) max(4vw,16px) 20px}
+#cook.on{display:flex}
+#cook .tx{flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px;max-width:900px;margin:0 auto;width:100%}
+#cook .tx p{font-size:clamp(24px,4.4vw,40px);line-height:1.3;margin:0}
+#cook .n{color:#f0a68e;font-weight:700}
+#cook .big{font-family:"Alfa Slab One",serif;font-size:clamp(48px,12vw,110px);font-variant-numeric:tabular-nums}
+#cook .nav{display:flex;gap:10px;justify-content:space-between;max-width:900px;margin:0 auto;width:100%}
+#cook .btn{font-size:18px;padding:14px 22px}
+.ru{font-family:"Alfa Slab One",serif;font-size:clamp(26px,5vw,40px);text-align:center;padding:30px 10px;min-height:150px;display:grid;place-items:center;color:var(--brasa)}
+.guide h2{font-size:26px;margin:28px 0 10px}
+.guide table{border-collapse:collapse;width:100%}
+.guide td,.guide th{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+.guide th{font-size:14px;color:var(--muted)}
+.note{font-size:14px;color:var(--muted);margin-top:8px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--hierro);color:#fff;padding:12px 18px;border-radius:10px;z-index:70;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:900px){.filt{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.filt .w{grid-column:1/-1}}
+@media(max-width:760px){.det,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.hd{grid-template-columns:minmax(0,1fr);padding-top:18px;padding-bottom:18px;gap:4px}.hd svg{max-height:150px;order:-1}.hd p{font-size:15px}}
+</style>
+</head>
+<body>
+<header><div class="wrap hd">
+ <div><h1>Disco y Plancheta</h1><p>Recetario de fuego para la juntada: elegí el plato, decí cuántos son y te armo la lista de compras.</p></div>
+ <svg viewBox="0 0 400 240" aria-hidden="true">
+  <defs>
+   <radialGradient id="fg" cx="50%" cy="100%" r="80%"><stop offset="0" stop-color="#ffe08a"/><stop offset=".45" stop-color="#ff8a2a"/><stop offset="1" stop-color="#c22a12" stop-opacity="0"/></radialGradient>
+   <linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3f39"/><stop offset="1" stop-color="#151110"/></linearGradient>
+  </defs>
+  <ellipse cx="200" cy="226" rx="150" ry="12" fill="#000" opacity=".35"/>
+  <g stroke="#120e0c" stroke-width="7" stroke-linecap="round"><line x1="120" y1="118" x2="86" y2="224"/><line x1="280" y1="118" x2="314" y2="224"/><line x1="200" y1="128" x2="200" y2="226"/></g>
+  <g fill="#3b2a22"><rect x="150" y="200" width="100" height="14" rx="6" transform="rotate(-8 200 207)"/><rect x="150" y="200" width="100" height="14" rx="6" transform="rotate(9 200 207)" fill="#4a3326"/></g>
+  <path class="fl" d="M150 214c-6-40 22-48 20-82 22 26 18 46 30 58 4-28 22-38 18-70 30 34 32 62 26 94z" fill="url(#fg)"/>
+  <path class="fl b" d="M178 214c-2-26 14-32 12-54 16 18 12 32 20 40 6-16 14-20 12-38 18 24 18 40 12 52z" fill="#ffd36b" opacity=".85"/>
+  <ellipse cx="200" cy="112" rx="146" ry="40" fill="url(#dk)"/>
+  <ellipse cx="200" cy="104" rx="132" ry="31" fill="#2a2320"/>
+  <ellipse cx="200" cy="100" rx="128" ry="27" fill="none" stroke="#7d6c62" stroke-width="2" opacity=".7"/>
+  <g><ellipse cx="160" cy="98" rx="26" ry="11" fill="#b5692a"/><ellipse cx="158" cy="95" rx="18" ry="6" fill="#d98b45"/>
+  <ellipse cx="228" cy="104" rx="24" ry="10" fill="#a8521f"/><ellipse cx="226" cy="101" rx="16" ry="5" fill="#cf7a3a"/>
+  <circle cx="195" cy="92" r="7" fill="#d23b1f"/><circle cx="252" cy="92" r="6" fill="#e8b23a"/><circle cx="130" cy="108" r="6" fill="#4f8a2a"/><circle cx="270" cy="110" r="5" fill="#4f8a2a"/><circle cx="210" cy="114" r="5" fill="#e8b23a"/></g>
+  <g stroke="#f3e9df" stroke-width="3" fill="none" stroke-linecap="round" opacity=".45"><path class="fl" d="M170 70c-10-12 8-18-2-32"/><path class="fl b" d="M214 66c-10-12 8-18-2-32"/><path class="fl" d="M250 72c-8-10 6-14-2-26"/></g>
+ </svg>
+</div></header>
+<nav><div class="wrap tabs" id="tabs"></div></nav>
+<main class="wrap" id="app"></main>
+<div class="ov" id="ov"><div class="dlg" id="dlg"></div></div>
+<div id="cook"></div>
+<div class="toast" id="toast"></div>
+<script type="text/plain" id="mas">
+## carbonada | Carbonada criolla al disco | disco | vacuna | stacc | 2 | 120 | Guiso patrio con carne, zapallo, choclo y el toque dulce del durazno.
++ Carnaza o paleta en cubos | 300 | g | C
++ Zapallo | 150 | g | V
++ Batata | 100 | g | V
++ Papa | 100 | g | V
++ Choclo | .5 | u | V
++ Cebolla | .4 | u | V
++ Morrón rojo | .25 | u | V
++ Tomate | .5 | u | V
++ Duraznos (frescos o en almíbar) | .5 | u | V
++ Caldo de carne | 250 | ml | A
++ Pimentón, orégano y laurel | 0 | | A
++ Aceite | 15 | ml | A
+- Sellá la carne en el disco bien caliente con aceite. | 10
+- Sumá cebolla, morrón y tomate picados, y rehogá con el pimentón. | 10
+- Agregá el caldo y el laurel, tapá y cociná a fuego suave. | 45
+- Incorporá papa, batata, zapallo y el choclo en rodajas. | 35
+- Últimos 10 minutos: el durazno en gajos. Ajustá sal. | 10
+! Tradicionalmente se sirve dentro de un zapallo asado: queda espectacular en la mesa.
+~ Malbec
+^ Fuerte al sellar, después suave.
+
+## puchero-disco | Puchero al disco | disco | vacuna | stacc | 2 | 150 | Carnes y verduras hervidas con su caldo. Reconfortante y rendidor.
++ Osobuco o falda | 300 | g | C
++ Chorizo colorado | 40 | g | F
++ Panceta en trozo | 40 | g | F
++ Choclo | .5 | u | V
++ Papa | 150 | g | V
++ Batata | 100 | g | V
++ Zapallo | 150 | g | V
++ Zanahoria | .5 | u | V
++ Cebolla | .5 | u | V
++ Repollo | 80 | g | V
++ Garbanzos cocidos | 50 | g | A
++ Sal gruesa y laurel | 0 | | A
+- Poné la carne en el disco con agua fría hasta cubrir y llevá a hervor; espumá. | 15
+- Sumá cebolla, laurel y la panceta; cociná a fuego bajo. | 60
+- Agregá zanahoria, choclo, papa, batata y el chorizo. | 25
+- Por último el zapallo, el repollo y los garbanzos. | 20
+- Serví las carnes y verduras en fuente, y el caldo aparte. | 0
+! Con el caldo que sobra se hace una sopa al día siguiente.
+~ Bonarda
+^ Bajo y constante.
+
+## goulash | Goulash al disco | disco | vacuna | stacc | 2 | 120 | Guiso húngaro de carne con mucho pimentón dulce y crema agria.
++ Roast beef o paleta en cubos | 330 | g | C
++ Cebolla | .7 | u | V
++ Morrón rojo | .4 | u | V
++ Ajo | 1 | dte | V
++ Pimentón dulce | 1 | cda | A
++ Comino y alcaravea | 0 | | A
++ Tomate triturado | 80 | g | A
++ Caldo de carne | 200 | ml | A
++ Papas | 150 | g | V
++ Crema ácida o yogur natural | 30 | ml | F
++ Aceite | 15 | ml | A
+- Rehogá mucha cebolla a fuego medio hasta que esté dorada y dulce. | 15
+- Subí el fuego y sellá la carne. | 10
+- Fuera del calor directo, sumá pimentón y comino (se quema fácil). | 1
+- Agregá morrón, ajo, tomate y caldo. Tapá y cociná a fuego suave. | 60
+- Sumá las papas en cubos y cociná hasta tiernas. | 30
+- Serví con una cucharada de crema ácida. | 0
+! El pimentón quemado amarga: siempre con el disco templado.
+~ Cabernet Sauvignon
+^ Medio, después bajo.
+
+## bourguignon | Carne a la borgoñona al disco | disco | vacuna | stacc | 3 | 180 | Clásico francés: carne braseada en vino tinto con panceta, hongos y cebollitas.
++ Carnaza o paleta en cubos grandes | 330 | g | C
++ Panceta | 50 | g | F
++ Champiñones | 80 | g | V
++ Cebollitas baby | 4 | u | V
++ Zanahoria | .5 | u | V
++ Ajo | 1 | dte | V
++ Vino tinto | 200 | ml | B
++ Caldo de carne | 100 | ml | A
++ Extracto de tomate | 1 | cda | A
++ Tomillo y laurel | 0 | | V
++ Manteca | 10 | g | F
+- Dorá la panceta en tiras y reservá. En esa grasa, sellá la carne en tandas. | 15
+- Sumá zanahoria y ajo, el extracto y mezclá. | 5
+- Mojá con el vino y el caldo, agregá tomillo y laurel. Tapá. | 10
+- Brasea a fuego muy suave hasta que la carne esté tierna. | 120
+- Aparte, en el borde del disco, dorá champiñones y cebollitas con manteca. Sumalos con la panceta. | 15
+- Destapá y reducí la salsa hasta que nape. | 10
+! Mejor al día siguiente. Acompañá con puré o papines.
+~ Pinot Noir o Malbec de altura
+^ Muy suave y largo.
+
+## colita-champinones | Colita de cuadril al disco con champiñones | disco | vacuna | stacc | 2 | 80 | Corte tierno en salsa cremosa de hongos.
++ Colita de cuadril | 330 | g | C
++ Champiñones | 120 | g | V
++ Cebolla | .3 | u | V
++ Ajo | 1 | dte | V
++ Vino blanco | 60 | ml | B
++ Crema de leche | 60 | ml | F
++ Papines | 200 | g | V
++ Aceite | 15 | ml | A
++ Sal, pimienta y romero | 0 | | A
+- Sellá la colita entera de todos lados en el disco bien caliente. | 12
+- Retirala, sumá los papines y dorálos. | 10
+- Agregá cebolla, ajo y champiñones fileteados. | 8
+- Volvé la carne, mojá con vino, tapá y cociná a fuego medio dando vuelta. | 30
+- Sacá la carne a reposar, sumá la crema y reducí. Cortá en rodajas y napá. | 8
+! Cortala siempre contra la fibra.
+~ Malbec
+^ Fuerte, después medio.
+
+## osobuco | Osobuco braseado con polenta | disco | vacuna | stacc | 2 | 180 | Carne que se deshace, con su médula, sobre polenta cremosa.
++ Osobuco | 450 | g | C
++ Cebolla | .4 | u | V
++ Zanahoria | .4 | u | V
++ Apio | .25 | u | V
++ Tomate triturado | 120 | g | A
++ Vino tinto | 100 | ml | B
++ Caldo | 200 | ml | A
++ Polenta instantánea | 70 | g | A
++ Queso rallado | 20 | g | F
++ Manteca | 10 | g | F
++ Ralladura de limón y perejil | 0 | | V
+- Enhariná apenas (o con fécula para sin TACC) y sellá el osobuco. | 12
+- Sumá cebolla, zanahoria y apio picados. | 10
+- Mojá con vino, tomate y caldo. Tapá y cociná muy suave. | 140
+- Aparte, polenta con agua o leche, manteca y queso. | 8
+- Serví sobre la polenta con perejil y ralladura de limón (gremolata). | 0
+! No se apura: cuando la carne se separa del hueso, está.
+~ Bonarda
+^ Muy suave.
+
+## albondigas | Albóndigas en salsa al disco | disco | vacuna | - | 1 | 60 | Las de la abuela, en salsa de tomate. Los chicos las aman.
++ Carne picada | 180 | g | C
++ Pan rallado | 20 | g | Pa
++ Huevos | .4 | u | F
++ Queso rallado | 15 | g | F
++ Ajo y perejil | 1 | dte | V
++ Cebolla | .3 | u | V
++ Morrón | .25 | u | V
++ Tomate triturado | 200 | g | A
++ Arroz o puré para acompañar | 70 | g | A
++ Aceite | 15 | ml | A
+- Mezclá carne, pan rallado, huevo, queso, ajo y perejil. Formá bolitas. | 15
+- Dorálas en el disco con aceite y reservalas. | 10
+- Rehogá cebolla y morrón, agregá el tomate y un poco de agua. | 10
+- Volvé las albóndigas a la salsa, tapá y cociná a fuego suave. | 25
+! Sin TACC: pan rallado sin TACC o avena certificada.
+~ Bonarda o Sangiovese
+^ Medio.
+
+## lomo-saltado | Lomo saltado peruano | disco | vacuna | - | 2 | 40 | Salteado de lomo con cebolla, tomate y papas fritas. Fuego máximo.
++ Lomo o cuadril en tiras | 250 | g | C
++ Cebolla morada | .5 | u | V
++ Tomate | .7 | u | V
++ Ají amarillo o morrón | .25 | u | V
++ Ajo | 1 | dte | V
++ Salsa de soja | 20 | ml | A
++ Vinagre | 10 | ml | A
++ Papas para fritas | 200 | g | V
++ Arroz blanco | 70 | g | A
++ Cilantro o perejil | .1 | atado | V
++ Aceite | 40 | ml | A
+- Freí las papas en bastones en el disco con aceite y reservalas. | 15
+- Cociná el arroz aparte. | 18
+- Disco al máximo: saltá la carne en tandas hasta dorar. | 5
+- Sumá cebolla en gajos, ají y ajo. Saltá 2 minutos. | 2
+- Agregá tomate en gajos, soja y vinagre. Un minuto. | 1
+- Mezclá con las papas y el cilantro. Serví con arroz. | 0
+! Sin TACC: tamari en lugar de soja.
+~ Malbec o una cerveza fría
+^ Máximo, con llama.
+
+## asado-tira-disco | Asado de tira braseado al disco | disco | vacuna | stacc | 1 | 100 | Para cuando no hay parrilla: el asado se dora y después se brasea con cebolla.
++ Asado de tira | 450 | g | C
++ Cebolla | .5 | u | V
++ Morrón | .3 | u | V
++ Papas | 200 | g | V
++ Cerveza o vino blanco | 100 | ml | B
++ Sal gruesa, ají molido y orégano | 0 | | A
+- Cortá el asado en trozos de 2 o 3 huesos y dorálo bien en el disco sin aceite. | 20
+- Sumá cebolla y morrón en tiras. | 8
+- Mojá con la bebida, agregá las papas, tapá y cociná suave. | 50
+- Destapá y dejá que se dore de nuevo hasta que quede jugoso con costra. | 15
+! Si usás cerveza, ojo sin TACC.
+~ Malbec
+^ Fuerte, medio y fuerte otra vez al final.
+
+## chili-carne | Chili con carne al disco | disco | vacuna | stacc | 1 | 90 | Carne picada, porotos y especias. Para comer con nachos o arroz.
++ Carne picada | 180 | g | C
++ Porotos colorados cocidos | 100 | g | A
++ Cebolla | .4 | u | V
++ Morrón | .3 | u | V
++ Ajo | 1 | dte | V
++ Tomate triturado | 150 | g | A
++ Comino, pimentón y ají picante | 0 | | A
++ Cacao amargo (opcional) | .5 | cdta | A
++ Arroz o nachos de maíz | 70 | g | A
++ Aceite | 15 | ml | A
+- Rehogá cebolla, morrón y ajo. | 8
+- Sumá la carne y desgranala hasta que se dore. | 10
+- Condimentá con comino, pimentón y ají. | 1
+- Agregá tomate, porotos, cacao y algo de agua. Cociná a fuego suave. | 50
+- Ajustá picante y sal. Serví con arroz o nachos. | 0
+! El cacao no se nota: profundiza el sabor.
+~ Malbec joven o cerveza
+^ Medio, después bajo.
+
+## arroz-carrero | Arroz carrero con carne | disco | vacuna | stacc | 1 | 60 | El arroz de los arrieros: carne, chorizo y arroz en una sola tanda.
++ Carne en cubos (roast beef) | 180 | g | C
++ Chorizo | 60 | g | C
++ Arroz | 90 | g | A
++ Cebolla | .4 | u | V
++ Morrón | .3 | u | V
++ Tomate | .5 | u | V
++ Caldo | 250 | ml | A
++ Pimentón y orégano | 0 | | A
++ Aceite | 15 | ml | A
+- Dorá el chorizo en rodajas y la carne. | 12
+- Sumá cebolla, morrón y tomate. Rehogá. | 10
+- Agregá el arroz y el pimentón, mezclá 2 minutos. | 2
+- Mojá con caldo caliente, tapá y cociná sin revolver. | 18
+- Apagá y dejá reposar tapado. | 5
+! Chorizo certificado para sin TACC.
+~ Bonarda
+^ Medio.
+
+## entrana-plancha | Entraña a la plancheta con chimichurri | plancha | vacuna | stacc | 1 | 25 | Un corte sabrosísimo que se hace en minutos.
++ Entraña | 330 | g | C
++ Perejil | .1 | atado | V
++ Ajo | 1 | dte | V
++ Vinagre | 10 | ml | A
++ Aceite | 25 | ml | A
++ Orégano, ají molido y sal gruesa | 0 | | A
+- Prepará el chimichurri con perejil, ajo, orégano, ají, vinagre y aceite. | 10
+- Sacá la membrana más dura de la entraña (o pedila limpia). | 5
+- Plancha al máximo: 3 a 4 minutos por lado. | 8
+- Reposá 3 minutos, cortá en diagonal y bañá con chimichurri. | 3
+! Pasada se pone dura: mejor jugosa.
+~ Malbec
+^ Máximo.
+
+## milanesa-napo | Milanesa napolitana a la plancheta | plancha | vacuna | - | 2 | 50 | Milanesa dorada con salsa, jamón y queso gratinado bajo tapa.
++ Nalga para milanesa | 200 | g | C
++ Huevos | .5 | u | F
++ Pan rallado | 50 | g | Pa
++ Ajo y perejil | 1 | dte | V
++ Salsa de tomate | 50 | g | A
++ Jamón cocido | 30 | g | F
++ Mozzarella | 70 | g | F
++ Aceite | 30 | ml | A
++ Orégano | 0 | | A
+- Pasá la carne por huevo con ajo y perejil, y después por pan rallado. | 10
+- Plancha a fuego medio con aceite: dorá de ambos lados. | 10
+- Arriba: salsa, jamón y mozzarella. | 2
+- Tapá hasta que el queso se funda. Orégano y listo. | 5
+! Sin TACC: pan rallado sin TACC. Con papas fritas, obvio.
+~ Bonarda
+^ Medio.
+
+## lomo-pimienta | Lomo a la pimienta a la plancheta | plancha | vacuna | stacc | 3 | 35 | Medallones de lomo con salsa de pimienta y coñac. Gourmet de verdad.
++ Lomo en medallones de 3 cm | 300 | g | C
++ Pimienta negra en grano | 1 | cdta | A
++ Manteca | 20 | g | F
++ Coñac o brandy | 20 | ml | B
++ Crema de leche | 60 | ml | F
++ Caldo de carne | 50 | ml | A
++ Papines | 200 | g | V
++ Sal en escamas | 0 | | A
+- Hervi los papines y dorálos en la plancha. | 20
+- Machacá la pimienta gruesa y presionala sobre los medallones. | 3
+- Plancha bien caliente con un poco de manteca: 3 minutos por lado. | 6
+- Flambeá con el coñac (con cuidado), sumá caldo y crema, y reducí. | 4
+- Napá los medallones con la salsa. | 0
+! El coñac se enciende: alejá la cara y tené una tapa a mano.
+~ Cabernet Sauvignon reserva
+^ Fuerte.
+
+## picana-criolla | Tapa de cuadril a la plancheta con criolla | plancha | vacuna | stacc | 1 | 40 | Picaña en bifes gruesos con su grasa dorada.
++ Tapa de cuadril (picaña) | 330 | g | C
++ Tomate | .5 | u | V
++ Cebolla | .25 | u | V
++ Morrón | .2 | u | V
++ Vinagre y aceite | 15 | ml | A
++ Sal gruesa | 0 | | A
+- Cortá bifes de 3 cm a favor de la grasa. | 5
+- Arrancá del lado de la grasa en la plancha para que se dore y suelte. | 6
+- Cociná 4 minutos por lado. | 8
+- Criolla: tomate, cebolla y morrón picados con aceite y vinagre. | 8
+- Reposá y serví con la criolla. | 3
+! La grasa dorada es el sabor: no la saques antes.
+~ Malbec
+^ Fuerte.
+
+## tacos-asada | Tacos de carne asada | plancha | vacuna | stacc | 1 | 35 | Carne marinada con lima y especias en tortillas de maíz.
++ Vacío o falda en bifes finos | 250 | g | C
++ Lima o limón | .5 | u | V
++ Ajo | 1 | dte | V
++ Comino y orégano | 0 | | A
++ Tortillas de maíz | 4 | u | D
++ Cebolla blanca | .25 | u | V
++ Cilantro | .1 | atado | V
++ Palta | .5 | u | V
++ Salsa picante | 0 | | A
+- Marinala con jugo de lima, ajo, comino y orégano. | 20
+- Plancha al máximo: 2 o 3 minutos por lado. | 6
+- Picá la carne bien chiquita. | 3
+- Calentá las tortillas en la plancha y armá con cebolla, cilantro y palta. | 4
+! Tortillas de maíz certificadas para sin TACC.
+~ Cerveza rubia bien fría
+^ Máximo.
+
+## lomito | Sándwich de lomito completo | plancha | vacuna | - | 1 | 30 | El lomito de la esquina, pero en casa.
++ Lomo en bifes finos | 180 | g | C
++ Pan de lomito o baguetín | 1 | u | Pa
++ Jamón cocido | 30 | g | F
++ Queso tybo | 30 | g | F
++ Huevos | 1 | u | F
++ Lechuga y tomate | .3 | u | V
++ Mayonesa | 1 | cda | A
+- Aplastá los bifes y salpimentalos. | 3
+- Plancha fuerte: 1 a 2 minutos por lado. Sobre la carne, jamón y queso. | 4
+- Hacé el huevo a la plancha al lado. | 3
+- Tostá el pan y armá con lechuga, tomate y mayonesa. | 2
+! Pan sin TACC para celíacos.
+~ Cerveza
+^ Fuerte.
+
+## burger-casera | Hamburguesa casera completa | plancha | vacuna | - | 1 | 35 | Medallón grueso, jugoso, con todo.
++ Carne picada (roast beef y grasa) | 200 | g | C
++ Pan de hamburguesa | 1 | u | Pa
++ Queso tybo o cheddar | 2 | feta | F
++ Panceta | 2 | feta | F
++ Huevos | 1 | u | F
++ Lechuga y tomate | .3 | u | V
++ Cebolla | .25 | u | V
++ Salsas | 0 | | A
+- Formá un medallón de 2 cm con un hundido en el centro. | 3
+- Plancha fuerte: 4 minutos por lado sin aplastar. | 8
+- Panceta y huevo a la plancha al costado. | 5
+- Queso arriba al final, tapá un minuto. Armá. | 2
+! El hundido evita que se infle como pelota.
+~ Cerveza IPA
+^ Fuerte.
+
+## bulgogi | Bulgogi coreano | plancha | vacuna | - | 2 | 40 | Carne finita marinada en soja, pera y sésamo.
++ Lomo o cuadril en láminas finas | 250 | g | C
++ Salsa de soja | 30 | ml | A
++ Pera | .25 | u | V
++ Azúcar mascabo | 1 | cdta | A
++ Ajo | 1 | dte | V
++ Aceite de sésamo y semillas | 5 | ml | D
++ Cebolla de verdeo | .2 | atado | V
++ Arroz | 70 | g | A
++ Hojas de lechuga | 3 | u | V
+- Rallá la pera y mezclá con soja, mascabo, ajo y sésamo. Marinala. | 30
+- Cociná el arroz. | 18
+- Plancha al máximo: saltá la carne en tandas, 2 minutos. | 5
+- Serví en hojas de lechuga con arroz, verdeo y sésamo. | 0
+! Para cortar finito, congelá la carne 30 minutos antes.
+~ Riesling o cerveza
+^ Máximo.
+
+## stroganoff | Stroganoff de lomo | disco | vacuna | stacc | 2 | 40 | Tiras de lomo con hongos en salsa cremosa de mostaza.
++ Lomo o cuadril en tiras | 250 | g | C
++ Champiñones | 100 | g | V
++ Cebolla | .3 | u | V
++ Mostaza | 1 | cdta | A
++ Pimentón dulce | 0 | | A
++ Crema de leche | 80 | ml | F
++ Manteca | 10 | g | F
++ Arroz | 70 | g | A
+- Cociná el arroz aparte. | 18
+- Disco fuerte: sellá la carne en tandas y reservá. | 6
+- Con manteca, dorá cebolla y champiñones. | 8
+- Volvé la carne, sumá mostaza, pimentón y crema. Reducí 3 minutos. | 4
+! Mostaza certificada para sin TACC.
+~ Merlot
+^ Fuerte, después medio.
+
+## guiso-fideos | Guiso de fideos con carne | disco | vacuna | - | 1 | 60 | Comida de olla de toda la vida, hecha al disco.
++ Carnaza en cubos | 180 | g | C
++ Fideos mostachol | 100 | g | A
++ Papa | 120 | g | V
++ Zanahoria | .4 | u | V
++ Cebolla | .4 | u | V
++ Morrón | .25 | u | V
++ Tomate triturado | 120 | g | A
++ Caldo | 400 | ml | A
++ Pimentón y laurel | 0 | | A
++ Aceite | 15 | ml | A
+- Sellá la carne. | 10
+- Rehogá cebolla, morrón y zanahoria. | 8
+- Agregá tomate, caldo, laurel y papas. Cociná tapado. | 25
+- Sumá los fideos y cociná revolviendo hasta que estén. | 12
+! Sin TACC: fideos certificados.
+~ Bonarda
+^ Medio.
+
+## empanadas-fritas | Empanadas mendocinas fritas al disco | disco | vacuna | - | 3 | 150 | Carne cortada a cuchillo, cebolla, aceituna y huevo. Fritas en el disco.
++ Carne (paleta) a cuchillo | 150 | g | C
++ Cebolla | .5 | u | V
++ Huevos duros | .5 | u | F
++ Aceitunas verdes | 3 | u | A
++ Tapas de empanada para freír | 4 | u | A
++ Grasa o aceite para freír | 150 | ml | A
++ Comino, pimentón y ají molido | 0 | | A
+- Rehogá mucha cebolla, sumá la carne y condimentá. Cocina corta. | 15
+- Dejá enfriar el relleno (mejor de un día para el otro). | 60
+- Armá con huevo y aceituna, y hacé el repulgue. | 30
+- Calentá abundante aceite en el disco y freí hasta dorar. | 20
+- Escurrí sobre papel. | 0
+! El relleno frío es la clave del repulgue prolijo.
+~ Malbec
+^ Medio-fuerte, parejo para freír.
+
+## mollejas-limon | Mollejas al disco con limón y verdeo | disco | achuras | stacc | 2 | 40 | Doradas por fuera, cremosas por dentro.
++ Mollejas | 200 | g | C
++ Limón | .5 | u | V
++ Cebolla de verdeo | .2 | atado | V
++ Ajo | 1 | dte | V
++ Vino blanco | 40 | ml | B
++ Manteca | 10 | g | F
++ Sal gruesa | 0 | | A
+- Blanqueá las mollejas 5 minutos en agua hirviendo y limpialas. | 15
+- Cortalas en medallones y dorálas en el disco con manteca. | 12
+- Sumá ajo y verdeo, mojá con vino y reducí. | 5
+- Terminá con mucho limón. | 0
+! Pedí mollejas de corazón: son las más tiernas.
+~ Chardonnay
+^ Fuerte.
+
+## mondongo-espanola | Mondongo a la española | disco | achuras | stacc | 3 | 180 | Guiso clásico con chorizo colorado, garbanzos y pimentón.
++ Mondongo limpio | 200 | g | C
++ Chorizo colorado | 50 | g | F
++ Garbanzos cocidos | 60 | g | A
++ Papa | 100 | g | V
++ Cebolla | .4 | u | V
++ Morrón rojo | .3 | u | V
++ Tomate triturado | 120 | g | A
++ Ajo | 1 | dte | V
++ Pimentón y laurel | 0 | | A
++ Vino blanco | 50 | ml | B
+- Hervi el mondongo con laurel hasta que esté tierno. | 90
+- Cortalo en tiras. En el disco, dorá el chorizo y rehogá cebolla, morrón y ajo. | 12
+- Sumá pimentón, vino, tomate y el mondongo. | 5
+- Agregá papa y garbanzos, cociná tapado. | 30
+! Con olla a presión el hervor baja a 35 minutos.
+~ Bonarda
+^ Medio.
+
+## rinones-vino | Riñoncitos al vino blanco | disco | achuras | stacc | 2 | 30 | Para los fanáticos de las achuras.
++ Riñones de ternera | 180 | g | C
++ Cebolla | .3 | u | V
++ Ajo | 1 | dte | V
++ Vino blanco | 60 | ml | B
++ Perejil | .1 | atado | V
++ Aceite | 15 | ml | A
+- Limpiá los riñones y dejalos en agua con vinagre 30 minutos. | 0
+- Cortalos y saltealos a fuego fuerte; descartá el líquido que larguen. | 5
+- Rehogá cebolla y ajo, volvé los riñones. | 6
+- Mojá con vino, reducí y terminá con perejil. | 5
+! No los cocines de más: se endurecen.
+~ Sauvignon Blanc
+^ Fuerte.
+
+## chinchulines | Chinchulines crocantes a la plancheta | plancha | achuras | stacc | 2 | 60 | Trenzados y crocantes, con limón.
++ Chinchulines de ternera | 200 | g | C
++ Limón | .5 | u | V
++ Sal gruesa | 0 | | A
+- Lavalos bien y hervilos 20 minutos para que quede menos grasa. | 25
+- Trenzalos o cortalos en trozos. | 5
+- Plancha a fuego medio, dándolos vuelta hasta que estén bien crocantes. | 30
+- Sal y limón al servir. | 0
+! El hervor previo acorta el tiempo y quedan más secos.
+~ Malbec
+^ Medio, paciencia.
+
+## morcilla-manzana | Morcilla con manzana y cebolla caramelizada | plancha | achuras | stacc | 1 | 25 | Dulce y salado: combinación imbatible.
++ Morcilla | 120 | g | C
++ Manzana verde | .5 | u | V
++ Cebolla | .3 | u | V
++ Azúcar mascabo | 1 | cdta | A
++ Manteca | 10 | g | F
+- Caramelizá la cebolla con manteca y mascabo. | 12
+- Dorá la manzana en gajos. | 5
+- Cortá la morcilla en rodajas gruesas y dorála 2 minutos por lado. | 4
+- Serví todo junto. | 0
+! Morcilla certificada para sin TACC.
+~ Malbec
+^ Medio.
+
+## salchichas-chucrut | Salchichas alemanas con chucrut | plancha | achuras | - | 1 | 30 | Con mostaza y una buena cerveza.
++ Salchichas alemanas | 2 | u | F
++ Chucrut | 100 | g | A
++ Papas | 150 | g | V
++ Mostaza | 1 | cda | A
++ Cerveza | 50 | ml | B
+- Hervi las papas y doralas en la plancha. | 20
+- Calentá el chucrut con un chorrito de cerveza. | 5
+- Dorá las salchichas con cortes en diagonal. | 8
+- Serví con mostaza. | 0
+! Para sin TACC: salchichas y mostaza certificadas, sin cerveza.
+~ Cerveza negra
+^ Medio.
+
+## higado-encebollado | Hígado encebollado | plancha | achuras | stacc | 1 | 25 | Bifes finos de hígado con mucha cebolla.
++ Hígado de ternera en bifes | 200 | g | C
++ Cebolla | .6 | u | V
++ Vino tinto | 40 | ml | B
++ Manteca | 10 | g | F
++ Aceite | 10 | ml | A
+- Dorá lentamente la cebolla en pluma hasta que esté bien dulce. | 15
+- Plancha fuerte: hígado 1 minuto y medio por lado. | 3
+- Mojá la cebolla con vino y servila arriba. | 2
+! Se cocina rapidísimo: si se pasa, queda como suela.
+~ Bonarda
+^ Fuerte.
+
+## chorizos-pomarola | Chorizos a la pomarola al disco | disco | achuras | stacc | 1 | 40 | Chorizos en salsa de tomate. Ideal para mojar pan.
++ Chorizos parrilleros | 2 | u | C
++ Tomate triturado | 150 | g | A
++ Cebolla | .3 | u | V
++ Morrón | .25 | u | V
++ Ajo | 1 | dte | V
++ Orégano y laurel | 0 | | A
+- Pinchá y dorá los chorizos en el disco. | 10
+- Sumá cebolla, morrón y ajo. | 8
+- Agregá el tomate y las hierbas. Cociná tapado. | 20
+! Ideal con polenta o puré.
+~ Bonarda
+^ Medio.
+
+## cerdo-agridulce | Cerdo agridulce al disco | disco | cerdo | - | 2 | 45 | Cubos de cerdo con ananá y morrones en salsa agridulce.
++ Bondiola o carré en cubos | 250 | g | C
++ Ananá | .15 | u | V
++ Morrón rojo | .3 | u | V
++ Morrón verde | .2 | u | V
++ Cebolla | .3 | u | V
++ Salsa de soja | 20 | ml | A
++ Vinagre | 15 | ml | A
++ Azúcar | 1 | cda | A
++ Ketchup | 1 | cda | A
++ Fécula de maíz | 1 | cdta | A
++ Arroz | 70 | g | A
+- Cociná el arroz. | 18
+- Dorá el cerdo en el disco bien caliente. | 10
+- Sumá cebolla y morrones en cuadrados, y el ananá. | 5
+- Mezclá soja, vinagre, azúcar, ketchup y fécula con un poco de agua y volcalo. | 3
+- Cociná hasta que la salsa brille y espese. | 3
+! Sin TACC: tamari y ketchup certificados.
+~ Gewürztraminer o Torrontés
+^ Fuerte.
+
+## costillitas-bbq | Costillitas de cerdo a la barbacoa | disco | cerdo | stacc | 2 | 120 | Tiernas, pegajosas y para comer con la mano.
++ Costillitas de cerdo | 450 | g | C
++ Salsa barbacoa | 60 | ml | A
++ Miel | 1 | cda | A
++ Ajo | 1 | dte | V
++ Pimentón ahumado | 0 | | A
++ Cebolla | .3 | u | V
++ Papas | 150 | g | V
+- Condimentá las costillas con pimentón, ajo y sal. | 5
+- Dorálas en el disco. | 15
+- Sumá cebolla y un vaso de agua, tapá y cociná a fuego suave. | 70
+- Agregá barbacoa y miel; destapá y glaseá dando vuelta. | 15
+- Papas en gajos doradas al costado. | 15
+! Salsa barbacoa certificada para sin TACC.
+~ Bonarda o cerveza ámbar
+^ Medio, después bajo.
+
+## bondiola-ciruelas | Bondiola con ciruelas al Malbec | disco | cerdo | stacc | 2 | 100 | Agridulce y elegante, para una comida especial.
++ Bondiola en medallones gruesos | 300 | g | C
++ Ciruelas pasas sin carozo | 5 | u | D
++ Cebolla morada | .4 | u | V
++ Malbec | 100 | ml | B
++ Miel | 1 | cdta | A
++ Romero | 0 | | V
++ Batatas | 200 | g | V
++ Aceite | 15 | ml | A
+- Sellá los medallones de ambos lados. | 12
+- Sumá cebolla morada y batatas en cubos. | 8
+- Mojá con el Malbec, agregá ciruelas, miel y romero. Tapá. | 50
+- Destapá y reducí hasta que la salsa quede espesa. | 15
+~ Malbec
+^ Medio y suave.
+
+## matambrito-limon | Matambrito de cerdo al limón | plancha | cerdo | stacc | 1 | 30 | Finito, tierno y con mucho limón.
++ Matambrito de cerdo | 300 | g | C
++ Limón | .5 | u | V
++ Ajo | 1 | dte | V
++ Perejil | .1 | atado | V
++ Sal gruesa | 0 | | A
+- Plancha fuerte: cociná el matambrito del lado de la grasa primero. | 10
+- Dalo vuelta y cociná 6 a 8 minutos más. | 8
+- Bañá con limón, ajo y perejil picados. | 1
+! Cuanto más limón, mejor.
+~ Rosado
+^ Fuerte.
+
+## carre-manzana | Carré de cerdo con manzanas | plancha | cerdo | stacc | 2 | 35 | Chuletas jugosas con manzanas caramelizadas y salvia.
++ Carré de cerdo (chuletas gruesas) | 300 | g | C
++ Manzana verde | .5 | u | V
++ Manteca | 15 | g | F
++ Azúcar mascabo | 1 | cdta | A
++ Salvia o tomillo | 0 | | V
++ Sidra o vino blanco | 40 | ml | B
+- Salá las chuletas y sellalas 4 minutos por lado. | 8
+- Reposalas tapadas. | 5
+- En la plancha: manteca, manzana en gajos, mascabo y salvia hasta caramelizar. | 6
+- Desglasá con sidra y serví sobre el cerdo. | 2
+! El cerdo puede quedar apenas rosado (63 °C).
+~ Chardonnay
+^ Fuerte.
+
+## cochinita-pibil | Cochinita pibil al disco | disco | cerdo | stacc | 3 | 180 | Cerdo mexicano marinado en achiote y naranja, que se deshace.
++ Bondiola o paleta de cerdo | 300 | g | C
++ Pasta de achiote o pimentón dulce | 1 | cda | D
++ Naranja | .75 | u | V
++ Limón | .25 | u | V
++ Ajo | 1 | dte | V
++ Comino y orégano | 0 | | A
++ Cebolla morada | .3 | u | V
++ Tortillas de maíz | 4 | u | D
+- Marinala la noche anterior con achiote, jugo de naranja y limón, ajo y especias. | 0
+- Pasala al disco con su marinada, tapala (con hojas de banana si conseguís) y cociná muy suave. | 150
+- Deshilachala con dos tenedores. | 10
+- Cebolla morada en pluma con limón y sal. Armá tacos. | 10
+! Achiote se consigue en dietéticas y tiendas de especias.
+~ Cerveza oscura o un Malbec frutado
+^ Muy suave y largo.
+
+## cerdo-batatas-miel | Cerdo con batatas y miel | disco | cerdo | stacc | 1 | 80 | Simple, dulce y rendidor.
++ Paleta o bondiola en cubos | 300 | g | C
++ Batatas | 250 | g | V
++ Cebolla | .4 | u | V
++ Miel | 1 | cda | A
++ Mostaza | 1 | cdta | A
++ Caldo | 150 | ml | A
++ Tomillo | 0 | | V
+- Dorá el cerdo. | 12
+- Sumá cebolla y batatas en cubos. | 8
+- Agregá caldo, miel, mostaza y tomillo. Tapá. | 45
+- Destapá y glaseá. | 10
+~ Bonarda
+^ Medio.
+
+## sandwich-bondiola | Sándwich de bondiola desmechada | disco | cerdo | - | 1 | 150 | Bondiola braseada hasta deshacerse, con criolla.
++ Bondiola | 220 | g | C
++ Cebolla | .4 | u | V
++ Cerveza o caldo | 150 | ml | B
++ Pan de campo o ciabatta | 1 | u | Pa
++ Tomate | .3 | u | V
++ Morrón | .15 | u | V
++ Salsa barbacoa | 30 | ml | A
+- Sellá la bondiola entera. | 15
+- Sumá cebolla y la cerveza. Tapá y cociná muy suave. | 120
+- Desmechala y mezclá con la barbacoa. | 10
+- Tostá el pan y armá con criolla. | 3
+! Sin TACC: caldo en vez de cerveza y pan certificado.
+~ Cerveza
+^ Muy suave.
+
+## cerdo-mostaza-hongos | Cerdo a la mostaza antigua con hongos | disco | cerdo | stacc | 2 | 60 | Cremoso y perfumado, con mostaza en grano.
++ Solomillo o carré de cerdo | 280 | g | C
++ Champiñones | 100 | g | V
++ Cebolla | .3 | u | V
++ Mostaza en grano | 1 | cda | A
++ Vino blanco | 60 | ml | B
++ Crema de leche | 70 | ml | F
++ Papines | 200 | g | V
+- Hervi y dorá los papines. | 20
+- Sellá el cerdo en medallones. | 8
+- Sumá cebolla y champiñones. | 8
+- Vino, mostaza y crema. Cociná hasta que espese. | 10
+~ Chardonnay
+^ Medio.
+
+## tacos-pastor | Tacos al pastor | plancha | cerdo | stacc | 2 | 50 | Cerdo adobado con chiles y ananá a la plancha.
++ Bondiola en láminas finas | 250 | g | C
++ Ananá | .15 | u | V
++ Pimentón, comino y ají picante | 0 | | A
++ Vinagre | 15 | ml | A
++ Ajo | 1 | dte | V
++ Tortillas de maíz | 4 | u | D
++ Cebolla | .25 | u | V
++ Cilantro | .1 | atado | V
++ Limón | .25 | u | V
+- Adobá el cerdo con pimentón, comino, ají, vinagre y ajo. | 30
+- Plancha al máximo: cociná el cerdo en tandas y picalo. | 10
+- Dorá el ananá en rodajas y picalo. | 5
+- Armá con cebolla, cilantro y limón. | 3
+~ Cerveza
+^ Máximo.
+
+## feijoada | Feijoada al disco | disco | cerdo | stacc | 3 | 240 | Plato brasileño de porotos negros con carnes de cerdo.
++ Porotos negros | 80 | g | A
++ Costillitas de cerdo | 120 | g | C
++ Panceta | 50 | g | F
++ Chorizo colorado | 60 | g | F
++ Carne salada o paleta | 80 | g | C
++ Cebolla | .4 | u | V
++ Ajo | 2 | dte | V
++ Laurel | 0 | | A
++ Naranja | .25 | u | V
++ Arroz | 70 | g | A
+- Remojá los porotos la noche anterior. | 0
+- En el disco, dorá panceta, chorizo, costillitas y carne. | 20
+- Sumá cebolla, ajo y laurel; agregá porotos y agua hasta cubrir. | 5
+- Cociná muy suave, tapado, agregando agua caliente. | 180
+- Serví con arroz y gajos de naranja. | 0
+! Embutidos certificados para sin TACC.
+~ Caipirinha o un tinto liviano
+^ Suave y largo.
+
+## arroz-meloso-cerdo | Arroz meloso de cerdo y chorizo | disco | cerdo | stacc | 2 | 60 | Arroz cremoso con bondiola, chorizo y pimentón.
++ Bondiola en cubos | 150 | g | C
++ Chorizo | 60 | g | C
++ Arroz | 90 | g | A
++ Morrón rojo | .3 | u | V
++ Tomate | .5 | u | V
++ Ajo | 1 | dte | V
++ Caldo | 350 | ml | A
++ Pimentón y azafrán o cúrcuma | 0 | | A
+- Dorá chorizo y bondiola. | 12
+- Sofrito de morrón, ajo y tomate. | 8
+- Arroz y pimentón, mezclá. | 2
+- Caldo de a poco, revolviendo de vez en cuando hasta que quede meloso. | 20
+~ Rosado
+^ Medio.
+
+## pollo-mostaza-miel | Pollo a la mostaza y miel | disco | pollo | stacc | 1 | 60 | Dorado, brillante y fácil.
++ Pata y muslo de pollo | 450 | g | C
++ Mostaza | 1 | cda | A
++ Miel | 1 | cda | A
++ Limón | .25 | u | V
++ Ajo | 1 | dte | V
++ Papas | 200 | g | V
++ Romero | 0 | | V
+- Dorá el pollo con la piel hacia abajo. | 15
+- Sumá papas en gajos, ajo y romero. Tapá. | 25
+- Mezclá mostaza, miel y limón, y pintá el pollo. | 2
+- Destapá y glaseá dando vuelta. | 10
+! Mostaza certificada para sin TACC.
+~ Chardonnay
+^ Medio.
+
+## pollo-cerveza-negra | Pollo a la cerveza negra con hongos | disco | pollo | - | 2 | 70 | Salsa oscura, profunda y aromática.
++ Pollo trozado | 450 | g | C
++ Cerveza negra | 150 | ml | B
++ Champiñones | 80 | g | V
++ Cebolla | .4 | u | V
++ Zanahoria | .3 | u | V
++ Papines | 200 | g | V
++ Tomillo y laurel | 0 | | A
+- Dorá el pollo. | 15
+- Cebolla, zanahoria y champiñones. | 8
+- Cerveza, tomillo y laurel. Tapá y cociná. | 25
+- Sumá los papines y reducí. | 20
+~ Cerveza negra o Malbec
+^ Medio.
+
+## pollo-curry | Pollo al curry con leche de coco | disco | pollo | stacc | 2 | 50 | Suave, perfumado y cremoso.
++ Muslos de pollo deshuesados | 300 | g | C
++ Leche de coco | 120 | ml | D
++ Curry en polvo | 1 | cdta | D
++ Cebolla | .3 | u | V
++ Ajo y jengibre | 1 | dte | V
++ Tomate | .5 | u | V
++ Espinaca | 40 | g | V
++ Arroz basmati | 70 | g | A
+- Cociná el arroz. | 15
+- Dorá el pollo en cubos. | 10
+- Cebolla, ajo, jengibre y curry. | 6
+- Tomate y leche de coco. Cociná a fuego suave. | 20
+- Espinaca al final. | 2
+! Curry certificado para sin TACC.
+~ Torrontés
+^ Medio.
+
+## pollo-cazadora | Pollo a la cazadora | disco | pollo | stacc | 2 | 70 | Con hongos, tomate y vino blanco.
++ Pollo trozado | 450 | g | C
++ Champiñones | 80 | g | V
++ Cebolla | .3 | u | V
++ Zanahoria | .3 | u | V
++ Tomate triturado | 100 | g | A
++ Vino blanco | 80 | ml | B
++ Panceta | 30 | g | F
++ Romero | 0 | | V
+- Dorá la panceta y el pollo. | 15
+- Cebolla, zanahoria y champiñones. | 10
+- Vino, tomate y romero. Tapá. | 35
+- Reducí destapado. | 10
+~ Sangiovese
+^ Medio.
+
+## pollo-pimientos | Pollo en salsa de pimientos asados | disco | pollo | stacc | 1 | 60 | Morrones asados que se vuelven salsa.
++ Pollo trozado | 400 | g | C
++ Morrones rojos | .75 | u | V
++ Cebolla | .3 | u | V
++ Ajo | 1 | dte | V
++ Caldo | 100 | ml | A
++ Pimentón | 0 | | A
++ Arroz o papas | 150 | g | V
+- Asá los morrones enteros en el disco hasta que se quemen por fuera. Pelalos. | 15
+- Dorá el pollo. | 15
+- Cebolla y ajo; sumá los morrones en tiras y el caldo. | 5
+- Tapá y cociná hasta que la salsa espese. | 25
+~ Rosado
+^ Fuerte, después medio.
+
+## pollo-teriyaki | Pollo teriyaki | plancha | pollo | - | 1 | 35 | Glaseado brillante japonés.
++ Muslos deshuesados | 300 | g | C
++ Salsa de soja | 30 | ml | A
++ Miel | 1 | cda | A
++ Jengibre y ajo | 1 | dte | V
++ Semillas de sésamo | 5 | g | D
++ Cebolla de verdeo | .2 | atado | V
++ Arroz | 70 | g | A
+- Cociná el arroz. | 15
+- Plancha: muslos del lado de la piel hasta dorar. | 10
+- Dalo vuelta. Mezclá soja, miel, jengibre y ajo, y pintá. | 6
+- Glaseá hasta que brille. Sésamo y verdeo. | 2
+! Sin TACC: tamari.
+~ Riesling
+^ Medio-fuerte.
+
+## alitas-picantes | Alitas picantes al disco | disco | pollo | stacc | 1 | 45 | Para picar: crocantes y picantes.
++ Alitas de pollo | 400 | g | C
++ Manteca | 15 | g | F
++ Salsa picante | 20 | ml | A
++ Pimentón y ajo en polvo | 0 | | A
++ Bastones de zanahoria y apio | .5 | u | V
++ Queso azul (para la salsa) | 25 | g | F
++ Yogur natural | 40 | ml | F
+- Condimentá y dorá las alitas en el disco con poco aceite, tapadas. | 25
+- Destapá y doralas hasta que estén crocantes. | 10
+- Bañalas con manteca derretida y salsa picante. | 2
+- Salsa: queso azul con yogur. Serví con bastones de verdura. | 5
+! Salsa picante certificada para sin TACC.
+~ Cerveza
+^ Medio-fuerte.
+
+## tikka-masala | Pollo tikka masala | disco | pollo | stacc | 3 | 70 | Pollo marinado en yogur con salsa especiada de tomate.
++ Pechuga o muslo de pollo | 300 | g | C
++ Yogur natural | 60 | ml | F
++ Garam masala o curry | 1 | cdta | D
++ Cebolla | .3 | u | V
++ Ajo y jengibre | 1 | dte | V
++ Tomate triturado | 120 | g | A
++ Crema de leche | 50 | ml | F
++ Arroz basmati | 70 | g | A
+- Marinala en yogur con la mitad de las especias. | 30
+- Dorá el pollo en el disco y reservalo. | 10
+- Cebolla, ajo, jengibre y el resto de las especias. | 6
+- Tomate; cociná y sumá la crema y el pollo. | 15
+- Arroz aparte. | 15
+~ Torrontés
+^ Medio.
+
+## pechuga-rellena | Pechuga rellena de jamón y queso | plancha | pollo | stacc | 2 | 40 | Arrollada, dorada y con el queso derritiéndose.
++ Pechuga de pollo | 280 | g | C
++ Jamón cocido | 30 | g | F
++ Queso | 40 | g | F
++ Ajo y perejil | 1 | dte | V
++ Palillos | 2 | u | A
++ Ensalada de hojas | 60 | g | V
+- Abrí la pechuga en libro y aplastala. | 5
+- Rellená con jamón, queso, ajo y perejil. Enrollá y cerrá con palillos. | 5
+- Plancha a fuego medio, girando, tapada a ratos. | 20
+- Reposá y cortá en rodajas. | 3
+! Jamón certificado para sin TACC.
+~ Chardonnay
+^ Medio.
+
+## kung-pao | Pollo kung pao con maní | disco | pollo | - | 2 | 30 | Salteado chino picante con maní tostado.
++ Pechuga en cubos | 250 | g | C
++ Maní tostado | 25 | g | D
++ Morrón | .3 | u | V
++ Cebolla de verdeo | .2 | atado | V
++ Ajo y jengibre | 1 | dte | V
++ Ají picante | 0 | | V
++ Salsa de soja | 20 | ml | A
++ Vinagre y azúcar | 10 | ml | A
++ Arroz | 70 | g | A
+- Cociná el arroz. | 18
+- Disco al máximo: saltá el pollo. | 6
+- Morrón, verdeo, ajo, jengibre y ají. | 3
+- Soja, vinagre, azúcar y maní. | 2
+! Sin TACC: tamari.
+~ Riesling
+^ Máximo.
+
+## pollo-mediterraneo | Pollo mediterráneo con aceitunas | disco | pollo | stacc | 1 | 60 | Limón, aceitunas y romero.
++ Pollo trozado | 450 | g | C
++ Aceitunas negras | 5 | u | A
++ Limón | .5 | u | V
++ Ajo | 2 | dte | V
++ Tomates cherry | 5 | u | V
++ Papas | 200 | g | V
++ Romero y orégano | 0 | | V
++ Aceite de oliva | 20 | ml | A
+- Dorá el pollo en oliva. | 15
+- Papas, ajo y hierbas. Tapá. | 25
+- Aceitunas, cherry y limón en rodajas. | 10
+~ Sauvignon Blanc
+^ Medio.
+
+## pollo-bbq-sandwich | Sándwich de pollo desmechado barbacoa | disco | pollo | - | 1 | 45 | Pollo deshilachado con barbacoa y coleslaw.
++ Muslos deshuesados | 220 | g | C
++ Salsa barbacoa | 50 | ml | A
++ Cebolla | .3 | u | V
++ Pan de hamburguesa | 1 | u | Pa
++ Repollo | 60 | g | V
++ Zanahoria | .25 | u | V
++ Mayonesa | 1 | cda | A
+- Dorá el pollo y la cebolla. | 12
+- Agregá barbacoa y un poco de agua, tapá. | 20
+- Desmechalo en el disco. | 5
+- Coleslaw: repollo y zanahoria con mayonesa. Armá. | 5
+~ Cerveza
+^ Medio.
+
+## arroz-chaufa | Arroz chaufa de pollo | disco | pollo | - | 2 | 40 | Arroz frito peruano-chino, salteado al máximo.
++ Pechuga en cubos | 180 | g | C
++ Arroz cocido frío | 150 | g | A
++ Huevos | 1 | u | F
++ Cebolla de verdeo | .25 | atado | V
++ Morrón | .2 | u | V
++ Jengibre | 0 | | V
++ Salsa de soja | 25 | ml | A
++ Aceite | 20 | ml | A
+- Disco al máximo: hacé un revuelto con el huevo y reservalo. | 3
+- Saltá el pollo. | 6
+- Sumá morrón, jengibre y la parte blanca del verdeo. | 3
+- Arroz frío, soja y el huevo. Saltá hasta que el arroz crepite. | 5
+- Verdeo verde arriba. | 0
+! El arroz tiene que ser del día anterior. Sin TACC: tamari.
+~ Cerveza rubia
+^ Máximo.
+
+## pollo-crema-hongos | Pollo con crema de hongos | disco | pollo | stacc | 2 | 60 | Clásico de domingo con hongos de pino.
++ Pollo trozado | 450 | g | C
++ Hongos de pino secos | 5 | g | A
++ Champiñones | 80 | g | V
++ Cebolla | .3 | u | V
++ Crema de leche | 80 | ml | F
++ Vino blanco | 50 | ml | B
++ Papas | 200 | g | V
+- Hidratá los hongos secos. | 15
+- Dorá el pollo. | 15
+- Cebolla, champiñones, hongos y papas. Vino. Tapá. | 25
+- Crema y su agua de remojo. Reducí. | 8
+~ Chardonnay
+^ Medio.
+
+## tajine-cordero | Tajine de cordero con ciruelas | disco | cordero | stacc | 3 | 150 | Especias marroquíes, ciruelas y almendras.
++ Paleta de cordero en trozos | 350 | g | C
++ Ciruelas pasas | 5 | u | D
++ Almendras | 15 | g | D
++ Cebolla | .5 | u | V
++ Ajo | 1 | dte | V
++ Comino, canela y jengibre | 0 | | A
++ Miel | 1 | cdta | A
++ Caldo | 200 | ml | A
++ Cuscús o arroz | 70 | g | A
+- Dorá el cordero. | 15
+- Cebolla, ajo y especias. | 8
+- Caldo, tapá y cociná suave. | 90
+- Ciruelas y miel, 20 minutos más. Almendras tostadas arriba. | 20
+! Sin TACC: arroz en lugar de cuscús.
+~ Syrah
+^ Suave y largo.
+
+## costillas-cordero | Costillitas de cordero con menta | plancha | cordero | stacc | 2 | 30 | Rosadas por dentro, con salsa de menta y yogur.
++ Costillitas de cordero (frenched) | 300 | g | C
++ Ajo | 1 | dte | V
++ Romero | 0 | | V
++ Menta fresca | .1 | atado | V
++ Yogur natural | 50 | ml | F
++ Limón | .25 | u | V
++ Papines | 200 | g | V
+- Marinalas con ajo, romero y oliva. | 20
+- Papines hervidos y dorados en la plancha. | 20
+- Plancha al máximo: 2 o 3 minutos por lado. | 6
+- Salsa: menta picada, yogur, limón y sal. | 3
+~ Malbec
+^ Máximo.
+
+## guiso-cordero | Guiso de cordero con verduras de invierno | disco | cordero | stacc | 2 | 120 | Cordero, nabos, zanahorias y papas.
++ Cordero trozado | 350 | g | C
++ Zanahoria | .5 | u | V
++ Nabo | .3 | u | V
++ Papas | 150 | g | V
++ Cebolla | .4 | u | V
++ Vino tinto | 80 | ml | B
++ Caldo | 200 | ml | A
++ Tomillo y laurel | 0 | | A
+- Dorá el cordero. | 15
+- Cebolla y verduras. | 10
+- Vino y caldo. Tapá. | 60
+- Papas y 30 minutos más. | 30
+~ Cabernet Franc
+^ Suave.
+
+## ciervo-frutos-rojos | Ciervo con salsa de frutos rojos | disco | cordero | stacc | 3 | 150 | Carne de caza patagónica con salsa agridulce.
++ Carne de ciervo | 300 | g | C
++ Frutos rojos | 60 | g | V
++ Cebolla morada | .3 | u | V
++ Vino tinto | 120 | ml | B
++ Miel | 1 | cdta | A
++ Enebro o romero | 0 | | A
++ Puré de batatas | 200 | g | V
+- Marinala de víspera en vino con romero. | 0
+- Sellá la carne. | 12
+- Cebolla, vino de la marinada. Tapá y cociná muy suave. | 100
+- Frutos rojos y miel: reducí la salsa. | 15
+- Puré de batatas aparte. | 20
+! Se consigue en carnicerías especializadas.
+~ Pinot Noir
+^ Muy suave.
+
+## conejo-cazadora | Conejo al disco a la cazadora | disco | cordero | stacc | 3 | 100 | Carne blanca y magra con hongos y vino.
++ Conejo trozado | 400 | g | C
++ Panceta | 30 | g | F
++ Champiñones | 80 | g | V
++ Cebolla | .3 | u | V
++ Ajo | 2 | dte | V
++ Vino blanco | 100 | ml | B
++ Tomillo y romero | 0 | | V
++ Papas | 200 | g | V
+- Dorá la panceta y el conejo. | 15
+- Cebolla, ajo y champiñones. | 8
+- Vino y hierbas. Tapá. | 45
+- Papas y 25 minutos más. | 25
+~ Chardonnay
+^ Medio.
+
+## codornices | Codornices con uvas | disco | cordero | stacc | 3 | 60 | Pequeñas aves doradas con uvas y vino.
++ Codornices | 2 | u | C
++ Uvas | 80 | g | V
++ Panceta | 2 | feta | F
++ Vino blanco | 60 | ml | B
++ Manteca | 15 | g | F
++ Tomillo | 0 | | V
+- Envolvé las codornices con panceta y atalas. | 10
+- Dorálas en el disco con manteca. | 12
+- Vino y tomillo, tapá. | 20
+- Sumá las uvas y glaseá. | 8
+~ Pinot Noir
+^ Medio.
+
+## pato-naranja | Pechuga de pato con salsa de naranja | plancha | cordero | stacc | 3 | 40 | Piel crocante y salsa agridulce. Para lucirse.
++ Pechuga de pato (magret) | 250 | g | C
++ Naranja | 1 | u | V
++ Miel | 1 | cdta | A
++ Vino blanco | 30 | ml | B
++ Manteca | 10 | g | F
++ Puré de calabaza | 200 | g | V
+- Marcá la piel en rombos sin llegar a la carne. | 3
+- Plancha fría, piel abajo: subí el fuego de a poco para que se derrita la grasa. | 12
+- Dala vuelta 3 minutos. Reposá. | 8
+- Salsa: jugo de naranja, miel y vino. Reducí y ligá con manteca. | 6
+~ Pinot Noir
+^ De bajo a fuerte.
+
+## mejillones-provenzal | Mejillones a la provenzal | disco | mar | stacc | 1 | 25 | Se abren en minutos con ajo, perejil y vino blanco.
++ Mejillones | 350 | g | P
++ Ajo | 2 | dte | V
++ Perejil | .15 | atado | V
++ Vino blanco | 60 | ml | B
++ Manteca | 10 | g | F
++ Limón | .25 | u | V
+- Limpiá los mejillones y descartá los abiertos. | 10
+- Disco fuerte: manteca, ajo y los mejillones. | 2
+- Vino y tapá hasta que se abran. | 5
+- Perejil y limón. | 0
+! Pan para mojar (sin TACC si hace falta).
+~ Torrontés
+^ Fuerte.
+
+## calamares-alioli | Calamares a la plancheta con alioli | plancha | mar | stacc | 2 | 20 | Tiernos y dorados, con salsa de ajo.
++ Calamares limpios | 250 | g | P
++ Ajo | 2 | dte | V
++ Mayonesa | 2 | cda | A
++ Limón | .25 | u | V
++ Perejil | .1 | atado | V
++ Aceite de oliva | 15 | ml | A
+- Alioli: mayonesa con ajo rallado y limón. | 5
+- Cortá los calamares en anillos o abrilos y hacé cortes en rombo. | 5
+- Plancha al máximo: 1 minuto por lado. | 3
+- Perejil y oliva. | 0
+! Un minuto de más y quedan como goma.
+~ Albariño o Torrontés
+^ Máximo.
+
+## pulpo-plancha | Pulpo a la plancheta con papas | plancha | mar | stacc | 3 | 90 | Pulpo tierno con pimentón y aceite de oliva.
++ Pulpo | 250 | g | P
++ Papas | 200 | g | V
++ Pimentón dulce y picante | 0 | | A
++ Aceite de oliva | 25 | ml | A
++ Sal en escamas | 0 | | A
+- Hervi el pulpo (asustalo 3 veces en el agua hirviendo) hasta que esté tierno. | 50
+- Hervi las papas en esa agua. | 20
+- Cortá las patas y dorálas en la plancha al máximo. | 6
+- Serví sobre las papas con oliva, pimentón y sal. | 0
+! Congelarlo antes lo ablanda.
+~ Albariño
+^ Máximo.
+
+## salmon-sesamo | Salmón con costra de sésamo | plancha | mar | stacc | 2 | 20 | Dorado afuera, jugoso adentro.
++ Salmón rosado | 220 | g | P
++ Semillas de sésamo | 15 | g | D
++ Limón | .5 | u | V
++ Espárragos o chauchas | 100 | g | V
++ Aceite de oliva | 10 | ml | A
+- Salá el salmón y presioná el sésamo sobre la carne. | 3
+- Plancha medio-fuerte: piel abajo 4 minutos, vuelta 2. | 6
+- Grillá los espárragos al costado. | 5
+- Limón al servir. | 0
+~ Chardonnay o Pinot Noir
+^ Medio-fuerte.
+
+## merluza-verde | Merluza en salsa verde | disco | mar | stacc | 2 | 30 | Receta vasca: pescado con ajo, perejil y vino blanco.
++ Filet de merluza | 250 | g | P
++ Ajo | 2 | dte | V
++ Perejil | .2 | atado | V
++ Vino blanco | 60 | ml | B
++ Caldo de pescado | 80 | ml | A
++ Fécula de maíz | 1 | cdta | A
++ Arvejas | 30 | g | A
++ Papas | 150 | g | V
++ Aceite de oliva | 20 | ml | A
+- Hervi las papas en rodajas. | 15
+- Oliva y ajo laminado a fuego suave. | 4
+- Fécula, vino y caldo, revolviendo. | 3
+- Pescado, arvejas y perejil. Moviendo el disco, cociná suave. | 8
+~ Sauvignon Blanc
+^ Suave.
+
+## fideua | Fideuá al disco | disco | mar | - | 3 | 50 | Como la paella, pero con fideos finos.
++ Fideos cabello de ángel cortos | 100 | g | A
++ Langostinos | 80 | g | P
++ Calamar | 80 | g | P
++ Morrón rojo | .25 | u | V
++ Tomate | .5 | u | V
++ Ajo | 1 | dte | V
++ Caldo de pescado | 250 | ml | A
++ Pimentón y azafrán | 0 | | A
++ Mayonesa con ajo | 1 | cda | A
+- Tostá los fideos en el disco con oliva hasta dorar. Reservá. | 5
+- Saltá langostinos y calamar. | 4
+- Sofrito de morrón, ajo y tomate. | 8
+- Fideos, pimentón, azafrán y caldo. Cociná sin revolver. | 12
+- Servila con alioli. | 0
+~ Albariño
+^ Medio-fuerte.
+
+## arroz-negro | Arroz negro con calamares | disco | mar | stacc | 3 | 60 | Con tinta de calamar y alioli. Impactante.
++ Arroz | 90 | g | A
++ Calamar | 150 | g | P
++ Tinta de calamar | 1 | u | P
++ Cebolla | .3 | u | V
++ Morrón verde | .25 | u | V
++ Ajo | 1 | dte | V
++ Caldo de pescado | 300 | ml | A
++ Alioli | 1 | cda | A
+- Saltá el calamar en tiras. | 5
+- Sofrito de cebolla, morrón y ajo. | 10
+- Arroz, tinta y caldo. Sin revolver. | 18
+- Reposo y alioli. | 5
+! La tinta se compra en sobrecitos en pescaderías.
+~ Albariño
+^ Medio.
+
+## chupin-pescado | Chupín de pescado | disco | mar | stacc | 2 | 50 | Guiso de pescado del litoral.
++ Filet de pescado de río o merluza | 250 | g | P
++ Papa | 150 | g | V
++ Cebolla | .4 | u | V
++ Morrón | .3 | u | V
++ Tomate | .7 | u | V
++ Ajo | 1 | dte | V
++ Vino blanco | 50 | ml | B
++ Laurel y pimentón | 0 | | A
+- Sofrito de cebolla, morrón y ajo. | 10
+- Tomate, vino, papas en rodajas y agua. Cociná. | 20
+- Pescado en trozos encima, tapá y cociná suave. | 10
+~ Torrontés
+^ Medio y suave.
+
+## langostinos-coco | Langostinos al curry rojo con coco | disco | mar | stacc | 2 | 25 | Estilo tailandés, perfumado y cremoso.
++ Langostinos pelados | 200 | g | P
++ Leche de coco | 120 | ml | D
++ Pasta de curry rojo | 1 | cdta | D
++ Morrón rojo | .3 | u | V
++ Zucchini | .3 | u | V
++ Lima | .25 | u | V
++ Cilantro | .1 | atado | V
++ Arroz jazmín | 70 | g | A
+- Cociná el arroz. | 15
+- Pasta de curry en el disco con un poco de aceite. | 1
+- Leche de coco y verduras. | 6
+- Langostinos 3 minutos. Lima y cilantro. | 3
+~ Riesling
+^ Medio.
+
+## pescado-manteca-negra | Pescado con manteca negra y alcaparras | plancha | mar | stacc | 1 | 20 | Clásico francés de 15 minutos.
++ Filet de pescado blanco | 250 | g | P
++ Manteca | 25 | g | F
++ Alcaparras | 1 | cda | A
++ Limón | .5 | u | V
++ Perejil | .1 | atado | V
++ Papines | 150 | g | V
+- Hervi los papines. | 15
+- Plancha con manteca: pescado 3 minutos por lado. | 6
+- Manteca hasta color avellana, alcaparras y limón. Bañá. | 2
+~ Chardonnay
+^ Medio-fuerte.
+
+## tacos-pescado | Tacos de pescado estilo Baja | plancha | mar | stacc | 2 | 40 | Pescado a la plancha, repollo crocante y salsa cremosa.
++ Filet de pescado blanco | 200 | g | P
++ Tortillas de maíz | 4 | u | D
++ Repollo morado | 60 | g | V
++ Lima | .5 | u | V
++ Yogur o mayonesa | 2 | cda | F
++ Salsa picante | 0 | | A
++ Cilantro | .1 | atado | V
++ Comino y pimentón | 0 | | A
+- Condimentá el pescado y cocinalo en la plancha. | 8
+- Repollo fino con lima y sal. | 5
+- Salsa: yogur con picante y lima. | 3
+- Armá los tacos. | 3
+~ Cerveza rubia
+^ Medio-fuerte.
+
+## risotto-langostinos | Risotto de langostinos y limón | disco | mar | stacc | 3 | 45 | Cremoso con un toque cítrico.
++ Arroz carnaroli | 90 | g | A
++ Langostinos | 150 | g | P
++ Cebolla | .3 | u | V
++ Vino blanco | 50 | ml | B
++ Caldo de pescado | 300 | ml | A
++ Limón (ralladura y jugo) | .5 | u | V
++ Manteca | 15 | g | F
++ Queso reggianito | 20 | g | F
+- Saltá los langostinos y reservá. | 3
+- Cebolla y arroz. Vino. | 6
+- Caldo de a poco revolviendo. | 18
+- Manteca, queso, limón y langostinos. | 2
+~ Sauvignon Blanc
+^ Medio.
+
+## atun-sellado | Atún sellado con sésamo | plancha | mar | - | 2 | 15 | Crudo por dentro, sellado en segundos.
++ Lomo de atún fresco | 200 | g | P
++ Semillas de sésamo | 15 | g | D
++ Salsa de soja | 20 | ml | A
++ Jengibre | 0 | | V
++ Palta | .5 | u | V
++ Hojas verdes | 50 | g | V
+- Rebozá el atún en sésamo. | 3
+- Plancha al máximo: 30 segundos por cara. | 3
+- Cortá láminas y serví con palta, hojas y soja con jengibre. | 3
+! Pedí atún apto para comer crudo. Sin TACC: tamari.
+~ Pinot Noir rosado
+^ Máximo.
+
+## pejerrey-limon | Pejerrey a la plancheta | plancha | mar | stacc | 1 | 25 | Pescado de agua dulce, delicado.
++ Pejerrey en filet | 250 | g | P
++ Limón | .5 | u | V
++ Manteca | 10 | g | F
++ Perejil | .1 | atado | V
++ Ensalada mixta | 100 | g | V
+- Secá bien los filetes. | 3
+- Plancha con manteca: 2 minutos por lado. | 5
+- Limón y perejil. | 0
+~ Torrontés
+^ Medio-fuerte.
+
+## ratatouille | Ratatouille al disco | disco | veg | vegano,vegetariano,stacc | 1 | 60 | Verduras de verano guisadas en aceite de oliva.
++ Berenjena | .4 | u | V
++ Zucchini | .5 | u | V
++ Morrón rojo | .4 | u | V
++ Cebolla | .4 | u | V
++ Tomate | 1 | u | V
++ Ajo | 1 | dte | V
++ Albahaca y tomillo | 0 | | V
++ Aceite de oliva | 25 | ml | A
+- Dorá la berenjena en cubos y reservá. | 8
+- Cebolla, morrón y ajo. | 8
+- Zucchini y tomate. | 10
+- Volvé la berenjena con hierbas. Cociná suave. | 25
+~ Rosado
+^ Medio y suave.
+
+## risotto-calabaza | Risotto de calabaza y salvia | disco | veg | vegetariano,stacc | 2 | 45 | Dulce, cremoso y otoñal.
++ Arroz carnaroli | 90 | g | A
++ Calabaza | 200 | g | V
++ Cebolla | .3 | u | V
++ Vino blanco | 40 | ml | B
++ Caldo de verduras | 300 | ml | A
++ Manteca | 15 | g | F
++ Queso reggianito | 25 | g | F
++ Salvia | 0 | | V
+- Calabaza en cubos chicos dorada. | 10
+- Cebolla y arroz. Vino. | 6
+- Caldo de a poco, revolviendo. | 18
+- Manteca con salvia frita y queso. | 2
+~ Chardonnay
+^ Medio.
+
+## polenta-hongos | Polenta cremosa con hongos | disco | veg | vegetariano,stacc | 1 | 40 | Polenta con queso y un salteado de hongos.
++ Polenta | 70 | g | A
++ Leche | 150 | ml | F
++ Queso | 40 | g | F
++ Champiñones y portobellos | 150 | g | V
++ Ajo | 1 | dte | V
++ Manteca | 15 | g | F
++ Tomillo | 0 | | V
+- Saltá los hongos con ajo y tomillo. Reservá. | 10
+- Polenta con leche y agua, revolviendo. | 8
+- Queso y manteca. Hongos arriba. | 2
+~ Pinot Noir
+^ Medio.
+
+## guiso-garbanzos | Guiso de garbanzos con espinaca | disco | veg | vegano,vegetariano,stacc | 1 | 50 | Andaluz: garbanzos, espinaca y pimentón.
++ Garbanzos cocidos | 150 | g | A
++ Espinaca | 100 | g | V
++ Cebolla | .3 | u | V
++ Ajo | 2 | dte | V
++ Tomate triturado | 100 | g | A
++ Comino y pimentón ahumado | 0 | | A
++ Aceite de oliva | 20 | ml | A
+- Cebolla y ajo en oliva. | 8
+- Especias, tomate y garbanzos con un poco de agua. | 20
+- Espinaca hasta que se marchite. | 3
+~ Garnacha o rosado
+^ Medio.
+
+## chili-veg | Chili sin carne | disco | veg | vegano,vegetariano,stacc | 1 | 50 | Porotos negros, choclo y especias.
++ Porotos negros cocidos | 150 | g | A
++ Choclo | .5 | u | V
++ Morrón | .3 | u | V
++ Cebolla | .3 | u | V
++ Tomate triturado | 150 | g | A
++ Comino, pimentón y ají | 0 | | A
++ Palta | .5 | u | V
++ Arroz | 70 | g | A
+- Cebolla y morrón. | 8
+- Especias, tomate, porotos y choclo. | 30
+- Serví con arroz y palta. | 0
+~ Cerveza
+^ Medio.
+
+## paella-verduras | Paella de verduras | disco | veg | vegano,vegetariano,stacc | 2 | 60 | Colorida y sin nada de origen animal.
++ Arroz | 90 | g | A
++ Morrón rojo y verde | .5 | u | V
++ Chauchas | 60 | g | V
++ Alcauciles o corazones | 1 | u | V
++ Tomate | .5 | u | V
++ Arvejas | 30 | g | A
++ Caldo de verduras | 300 | ml | A
++ Azafrán o cúrcuma y pimentón | 0 | | A
++ Aceite de oliva | 20 | ml | A
+- Dorá las verduras. | 12
+- Tomate rallado y pimentón. | 5
+- Arroz y caldo. Sin revolver. | 18
+- Reposo tapado. | 5
+~ Rosado
+^ Medio-fuerte.
+
+## humita-olla | Humita en olla al disco | disco | veg | vegetariano,stacc | 2 | 60 | Choclo rallado, zapallo y queso. Del norte argentino.
++ Choclos | 1.5 | u | V
++ Zapallo | 80 | g | V
++ Cebolla | .3 | u | V
++ Morrón rojo | .2 | u | V
++ Leche | 80 | ml | F
++ Queso fresco | 40 | g | F
++ Albahaca y comino | 0 | | V
++ Manteca | 10 | g | F
+- Rallá los choclos. | 10
+- Cebolla y morrón en manteca. | 8
+- Zapallo rallado, choclo y leche. Revolvé seguido. | 25
+- Queso en cubos y albahaca. | 3
+~ Torrontés
+^ Suave.
+
+## locro-veg | Locro vegetariano | disco | veg | vegetariano,stacc | 2 | 180 | Todo el locro, sin carne y con pimentón ahumado.
++ Maíz blanco partido | 70 | g | A
++ Porotos | 40 | g | A
++ Zapallo | 250 | g | V
++ Batata | 100 | g | V
++ Cebolla | .3 | u | V
++ Choclo | .5 | u | V
++ Pimentón ahumado y comino | 0 | | A
++ Cebolla de verdeo | .2 | atado | V
+- Remojá maíz y porotos la noche anterior. | 0
+- Cebolla, maíz y porotos con agua. Cociná suave. | 120
+- Zapallo, batata y choclo. | 50
+- Salsita de verdeo con pimentón. | 5
+~ Malbec joven
+^ Suave.
+
+## yakisoba | Yakisoba de verduras | disco | veg | vegano,vegetariano | 1 | 30 | Fideos salteados al estilo japonés.
++ Fideos de trigo o de arroz | 100 | g | A
++ Repollo | 80 | g | V
++ Zanahoria | .4 | u | V
++ Morrón | .3 | u | V
++ Brócoli | 80 | g | V
++ Cebolla de verdeo | .2 | atado | V
++ Salsa de soja | 30 | ml | A
++ Jengibre | 0 | | V
+- Hervi los fideos. | 8
+- Saltá las verduras al máximo. | 6
+- Fideos y soja. | 3
+! Sin TACC: fideos de arroz y tamari.
+~ Riesling
+^ Máximo.
+
+## berenjenas-parmesana | Berenjenas a la parmesana | plancha | veg | vegetariano,stacc | 2 | 45 | Capas de berenjena grillada, salsa y queso, gratinadas tapadas.
++ Berenjenas | .7 | u | V
++ Salsa de tomate | 100 | g | A
++ Mozzarella | 80 | g | F
++ Queso reggianito | 20 | g | F
++ Albahaca | 0 | | V
++ Aceite de oliva | 15 | ml | A
+- Cortá en láminas y grillá de ambos lados. | 15
+- En la plancha: capas de berenjena, salsa y quesos. | 5
+- Tapá hasta que gratine. | 10
+~ Sangiovese
+^ Medio.
+
+## falafel | Falafel en pan pita | plancha | veg | vegano,vegetariano | 2 | 60 | Croquetas de garbanzos especiadas.
++ Garbanzos remojados (crudos) | 100 | g | A
++ Cebolla | .2 | u | V
++ Ajo | 1 | dte | V
++ Perejil y cilantro | .15 | atado | V
++ Comino | 0 | | A
++ Pan pita | 1 | u | Pa
++ Tahini o yogur | 1 | cda | D
++ Tomate y pepino | .4 | u | V
+- Procesá garbanzos remojados (no cocidos) con cebolla, ajo, hierbas y comino. | 10
+- Formá discos y enfriá. | 20
+- Plancha con aceite: dorá de ambos lados. | 10
+- Armá la pita con verduras y tahini. | 3
+! Sin TACC: sin pita, en plato con ensalada.
+~ Rosado
+^ Medio.
+
+## quesadillas | Quesadillas | plancha | veg | vegetariano | 1 | 20 | Tortillas con queso fundido y verduras.
++ Tortillas de trigo | 2 | u | A
++ Queso mozzarella | 80 | g | F
++ Morrón | .25 | u | V
++ Choclo desgranado | 40 | g | A
++ Cebolla de verdeo | .15 | atado | V
++ Salsa y palta | .3 | u | V
+- Rellená media tortilla con queso y verduras. Doblala. | 3
+- Plancha a fuego medio, 2 minutos por lado. | 5
+- Cortá en triángulos. | 1
+! Sin TACC: tortillas de maíz.
+~ Cerveza
+^ Medio.
+
+## tortilla-acelga | Tortilla de acelga | plancha | veg | vegetariano,stacc | 1 | 30 | Verde, alta y rendidora.
++ Acelga | 150 | g | V
++ Huevos | 2 | u | F
++ Cebolla | .3 | u | V
++ Queso rallado | 20 | g | F
++ Ajo | 1 | dte | V
+- Blanqueá y escurrí bien la acelga. | 8
+- Rehogá cebolla y ajo; mezclá con acelga, huevos y queso. | 6
+- Cociná tapado a fuego bajo, dala vuelta con una tapa. | 12
+~ Rosado
+^ Bajo.
+
+## brochetas-veg | Brochetas de vegetales y tofu | plancha | veg | vegano,vegetariano,stacc | 1 | 40 | Coloridas, marinadas en limón y hierbas.
++ Tofu firme | 120 | g | D
++ Morrón | .4 | u | V
++ Zucchini | .4 | u | V
++ Cebolla morada | .3 | u | V
++ Champiñones | 60 | g | V
++ Limón | .5 | u | V
++ Orégano y ajo | 1 | dte | V
++ Palitos | 3 | u | A
+- Marinada: limón, oliva, ajo y orégano. | 20
+- Armá las brochetas. | 10
+- Plancha, girando. | 10
+~ Rosado
+^ Medio-fuerte.
+
+## dal-lentejas | Dal de lentejas rojas | disco | veg | vegano,vegetariano,stacc | 1 | 40 | Guiso indio cremoso y especiado.
++ Lentejas rojas | 90 | g | D
++ Cebolla | .3 | u | V
++ Ajo y jengibre | 1 | dte | V
++ Tomate | .5 | u | V
++ Cúrcuma, comino y garam masala | 0 | | D
++ Leche de coco | 60 | ml | D
++ Arroz basmati | 70 | g | A
+- Cebolla, ajo, jengibre y especias. | 8
+- Lentejas, tomate y agua. Cociná hasta deshacer. | 20
+- Leche de coco. | 2
+- Arroz aparte. | 15
+~ Torrontés
+^ Medio.
+
+## hongos-ajillo | Hongos al ajillo | plancha | veg | vegano,vegetariano,stacc | 1 | 20 | Hongos dorados con ajo y perejil.
++ Champiñones y portobellos | 200 | g | V
++ Ajo | 2 | dte | V
++ Perejil | .1 | atado | V
++ Aceite de oliva | 20 | ml | A
++ Vino blanco | 20 | ml | B
+- Plancha fuerte sin amontonar los hongos. | 8
+- Ajo, vino y perejil. | 2
+~ Pinot Noir
+^ Fuerte.
+
+## noquis-salvia | Ñoquis dorados con manteca y salvia | plancha | veg | vegetariano | 2 | 30 | Ñoquis hervidos y después dorados en la plancha.
++ Ñoquis de papa | 250 | g | A
++ Manteca | 25 | g | F
++ Salvia | 0 | | V
++ Queso reggianito | 20 | g | F
+- Hervi los ñoquis hasta que suban. | 5
+- Plancha con manteca y salvia: dorá los ñoquis. | 6
+- Queso rallado. | 0
+! Sin TACC: ñoquis certificados.
+~ Chardonnay
+^ Medio-fuerte.
+
+## wraps-hummus | Wraps de vegetales y hummus | plancha | veg | vegano,vegetariano | 1 | 30 | Vegetales grillados en tortilla con hummus.
++ Tortillas de trigo | 2 | u | A
++ Hummus | 50 | g | D
++ Berenjena | .3 | u | V
++ Zucchini | .3 | u | V
++ Morrón | .3 | u | V
++ Rúcula | 30 | g | V
+- Grillá los vegetales en láminas. | 12
+- Untá las tortillas con hummus y armá. | 5
+- Sellalas en la plancha. | 2
+! Sin TACC: tortillas de maíz.
+~ Rosado
+^ Fuerte.
+
+## bruschettas | Bruschettas a la plancheta | plancha | entrada | vegetariano | 1 | 20 | Pan tostado con tomate, ajo y albahaca.
++ Pan de campo o baguette | 80 | g | Pa
++ Tomate | .7 | u | V
++ Ajo | 1 | dte | V
++ Albahaca | 0 | | V
++ Aceite de oliva | 15 | ml | A
+- Tomate picado con albahaca, oliva y sal. | 5
+- Tostá el pan en la plancha y frotalo con ajo. | 4
+- Cubrí con el tomate. | 1
+! Pan sin TACC para celíacos.
+~ Rosado
+^ Medio.
+
+## morrones-rellenos | Morrones rellenos de queso | plancha | entrada | vegetariano,stacc | 1 | 30 | Morrones asados con queso fundido y huevo.
++ Morrón rojo | .5 | u | V
++ Queso cremoso | 50 | g | F
++ Huevos | 1 | u | F
++ Orégano | 0 | | A
+- Cortá el morrón a la mitad a lo largo y asalo en la plancha boca abajo. | 10
+- Dalo vuelta, rellená con queso y un huevo. | 2
+- Tapá hasta que el huevo cuaje. | 8
+~ Malbec
+^ Medio.
+
+## portobellos-rellenos | Portobellos rellenos | plancha | entrada | vegetariano,stacc | 1 | 25 | Hongos grandes con queso, ajo y hierbas.
++ Hongos portobello | 2 | u | V
++ Queso de cabra o mozzarella | 40 | g | F
++ Ajo | 1 | dte | V
++ Tomillo | 0 | | V
++ Aceite de oliva | 10 | ml | A
+- Sacá el tallo y pintá con oliva y ajo. | 3
+- Plancha boca abajo. | 5
+- Dalo vuelta, rellená y tapá hasta fundir. | 6
+~ Pinot Noir
+^ Medio.
+
+## nachos-disco | Nachos gratinados al disco | disco | entrada | vegetariano,stacc | 1 | 20 | Totopos con cheddar, porotos y jalapeños, para compartir.
++ Nachos de maíz | 60 | g | A
++ Queso cheddar rallado | 50 | g | F
++ Porotos negros cocidos | 40 | g | A
++ Tomate | .3 | u | V
++ Palta | .3 | u | V
++ Jalapeños | 0 | | A
+- Disco a fuego bajo con un poco de aceite. | 2
+- Capas de nachos, porotos y cheddar. | 3
+- Tapá hasta que se funda el queso. | 5
+- Tomate, palta y jalapeños arriba. | 2
+! Nachos certificados para sin TACC.
+~ Cerveza
+^ Bajo.
+
+## huevos-rotos | Huevos rotos con jamón crudo | disco | entrada | stacc | 1 | 30 | Papas fritas, huevos de yema blanda y jamón crudo.
++ Papas | 200 | g | V
++ Huevos | 1.5 | u | F
++ Jamón crudo | 30 | g | F
++ Aceite | 50 | ml | A
++ Pimentón | 0 | | A
+- Freí las papas en el disco. | 15
+- Hacé los huevos fritos con yema blanda. | 4
+- Sobre las papas, los huevos; rompelos y mezclá con el jamón. | 2
+~ Rosado o tinto joven
+^ Medio-fuerte.
+
+## pan-ajo | Pan de ajo a la plancheta | plancha | entrada | vegetariano | 1 | 15 | El acompañante que se termina primero.
++ Pan baguette | 80 | g | Pa
++ Manteca | 15 | g | F
++ Ajo | 1 | dte | V
++ Perejil | .1 | atado | V
+- Manteca blanda con ajo y perejil. | 5
+- Untá el pan cortado y dorálo en la plancha. | 4
+! Pan sin TACC para celíacos.
+~ Lo que haya
+^ Medio.
+
+## papas-provenzal | Papas a la provenzal | disco | guarni | vegano,vegetariano,stacc | 1 | 30 | Fritas en el disco con ajo y perejil.
++ Papas | 250 | g | V
++ Ajo | 1 | dte | V
++ Perejil | .1 | atado | V
++ Aceite | 50 | ml | A
+- Papas en bastones o cubos, secas. | 8
+- Freí en el disco hasta dorar. | 15
+- Ajo y perejil picados al final. | 1
+^ Fuerte, parejo.
+
+## batatas-caramel | Batatas caramelizadas con romero | disco | guarni | vegetariano,stacc | 1 | 40 | Dulces, doradas y perfumadas.
++ Batatas | 250 | g | V
++ Manteca | 10 | g | F
++ Miel | 1 | cdta | A
++ Romero | 0 | | V
+- Batatas en cubos, al disco con manteca. Tapá. | 20
+- Destapá, miel y romero, caramelizá. | 10
+^ Medio.
+
+## choclos-manteca | Choclos a la plancheta con manteca y queso | plancha | guarni | vegetariano,stacc | 1 | 25 | Estilo mexicano: manteca, queso y pimentón.
++ Choclos | 1 | u | V
++ Manteca | 10 | g | F
++ Queso rallado | 15 | g | F
++ Lima | .25 | u | V
++ Pimentón | 0 | | A
+- Hervi los choclos 8 minutos. | 10
+- Dorálos en la plancha girando. | 8
+- Manteca, queso, pimentón y lima. | 1
+^ Fuerte.
+
+## cebollas-malbec | Cebollas caramelizadas al Malbec | disco | guarni | vegano,vegetariano,stacc | 1 | 40 | Para acompañar carnes o hamburguesas.
++ Cebollas | 1 | u | V
++ Malbec | 40 | ml | B
++ Azúcar mascabo | 1 | cdta | A
++ Aceite | 10 | ml | A
+- Cebolla en pluma a fuego bajo. | 25
+- Mascabo y Malbec. Reducí. | 10
+^ Bajo.
+
+## arroz-verduras | Arroz salteado con verduras | disco | guarni | vegano,vegetariano,stacc | 1 | 30 | Rápido y colorido.
++ Arroz cocido | 150 | g | A
++ Zanahoria | .3 | u | V
++ Zucchini | .3 | u | V
++ Morrón | .25 | u | V
++ Arvejas | 30 | g | A
++ Aceite | 15 | ml | A
+- Saltá las verduras. | 6
+- Arroz y saltá hasta que crepite. | 5
+^ Fuerte.
+
+## zucchinis-menta | Zucchinis grillados con limón y menta | plancha | guarni | vegano,vegetariano,stacc | 1 | 15 | Frescos y livianos.
++ Zucchinis | .7 | u | V
++ Limón | .25 | u | V
++ Menta | 0 | | V
++ Aceite de oliva | 10 | ml | A
+- Láminas a lo largo, oliva y sal. | 3
+- Plancha bien caliente, marcar. | 6
+- Limón y menta. | 0
+^ Fuerte.
+
+## ensalada-tibia | Ensalada tibia de papas y huevo | disco | guarni | vegetariano,stacc | 1 | 30 | Papas doradas, huevo, verdeo y mostaza.
++ Papas | 200 | g | V
++ Huevos | 1 | u | F
++ Cebolla de verdeo | .15 | atado | V
++ Mostaza | 1 | cdta | A
++ Aceite y vinagre | 20 | ml | A
+- Hervi papas y huevo. | 15
+- Dorá las papas en el disco. | 8
+- Mezclá con huevo picado, verdeo y vinagreta de mostaza. | 3
+^ Medio.
+
+## salsas-criollas | Chimichurri y salsa criolla | plancha | guarni | vegano,vegetariano,stacc | 1 | 20 | Las dos salsas que no pueden faltar.
++ Perejil | .1 | atado | V
++ Ajo | 1 | dte | V
++ Tomate | .3 | u | V
++ Cebolla | .2 | u | V
++ Morrón | .15 | u | V
++ Vinagre | 20 | ml | A
++ Aceite | 40 | ml | A
++ Orégano, ají molido y sal | 0 | | A
+- Chimichurri: perejil y ajo picados, orégano, ají, vinagre y aceite. | 10
+- Criolla: tomate, cebolla y morrón en cubitos con aceite, vinagre y sal. | 8
+! Mejor hechas el día anterior.
+
+## peras-malbec | Peras al Malbec con helado | disco | postre | vegetariano,stacc | 2 | 45 | Peras cocidas en vino con especias, a la vista de todos.
++ Peras | 1 | u | V
++ Malbec | 120 | ml | B
++ Azúcar | 30 | g | A
++ Canela y clavo | 0 | | A
++ Helado de crema | 80 | g | F
+- Pelá las peras dejando el cabito. | 5
+- Malbec, azúcar y especias en el disco. Sumá las peras. | 3
+- Cociná suave dándolas vuelta. | 25
+- Reducí el almíbar y serví con helado. | 8
+! Helado certificado para sin TACC.
+^ Suave.
+
+## tortas-fritas | Tortas fritas al disco | disco | postre | vegetariano | 2 | 60 | Para el mate de la tarde o con dulce de leche.
++ Harina 000 | 70 | g | A
++ Grasa o manteca | 10 | g | F
++ Agua tibia con sal | 40 | ml | A
++ Aceite o grasa para freír | 60 | ml | A
++ Azúcar o dulce de leche | 30 | g | F
+- Mezclá harina, grasa y agua con sal. Amasá. | 10
+- Reposá tapada. | 20
+- Estirá, cortá y hacé un agujero al medio. | 10
+- Freí en el disco. Azúcar o dulce de leche. | 10
+! Sin TACC: premezcla certificada.
+^ Medio-fuerte.
+
+## higos-azul | Higos grillados con queso azul y miel | plancha | postre | vegetariano,stacc | 2 | 15 | Dulce, salado y sorprendente.
++ Higos frescos | 3 | u | V
++ Queso azul | 30 | g | F
++ Miel | 1 | cdta | A
++ Nueces | 10 | g | D
+- Cortá los higos en cruz y abrilos. | 3
+- Plancha boca abajo 2 minutos. | 2
+- Dalos vuelta, rellená con queso y tapá 2 minutos. | 2
+- Miel y nueces. | 0
+! Sin higos frescos: peras o duraznos.
+~ Cosecha tardía
+^ Medio.
+
+## crumble-disco | Crumble de manzana en el disco | disco | postre | vegetariano | 2 | 45 | Manzanas con canela y una costra crocante, cocinado tapado.
++ Manzanas | 1 | u | V
++ Harina | 25 | g | A
++ Avena | 15 | g | D
++ Manteca fría | 20 | g | F
++ Azúcar mascabo | 20 | g | A
++ Canela | 0 | | A
+- Manzanas en cubos con canela y la mitad del azúcar en el disco con manteca. | 10
+- Arenado: harina, avena, manteca fría y azúcar. | 5
+- Cubrí las manzanas con el arenado y tapá (brasas arriba de la tapa si podés). | 25
+! Sin TACC: premezcla y avena certificadas.
+^ Bajo, con calor arriba.
+
+</script>
+<script>
+{
+const SEC={C:['Carnicería','carnicería'],P:['Pescadería','pescadería'],V:['Verdulería','verdulería'],F:['Fiambrería y lácteos','fiambrería'],Pa:['Panadería','panadería'],A:['Almacén','almacén'],D:['Dietética','dietética sin TACC'],B:['Bebidas y vinoteca','vinoteca']};
+const SO=['C','P','V','F','Pa','A','D','B'];
+const CATS={vacuna:'Vacuna',achuras:'Achuras y embutidos',cerdo:'Cerdo',pollo:'Pollo',cordero:'Cordero y chivo',mar:'Pescados y mariscos',veg:'Vegetarianas',entrada:'Entradas',guarni:'Guarniciones',postre:'Postres'};
+const DIET={stacc:'Sin TACC',vegetariano:'Vegetariana',vegano:'Vegana'};
+const DIF=['','Simple','Media','Gourmet'];
+const UL={g:'g',ml:'ml',u:'u',dte:'dientes',atado:'atado',cda:'cda',cdta:'cdta',feta:'fetas'};
+const FH=1,FM=.72,FN=.43;
+const AG=['',0,'','A'];
+/* recetas base: cantidades para 1 porción de hombre adulto */
+const R=[
+{id:'pollo-verdeo',n:'Pollo al disco al verdeo',t:'disco',c:'pollo',d:['stacc'],f:1,m:75,desc:'El clásico de cualquier juntada: pollo dorado, papas y una salsa cremosa de verdeo.',
+i:[['Pollo trozado (pata y muslo)',450,'g','C'],['Cebolla de verdeo',.3,'atado','V'],['Cebolla',.5,'u','V'],['Morrón rojo',.25,'u','V'],['Ajo',1,'dte','V'],['Papas',200,'g','V'],['Vino blanco',60,'ml','B'],['Crema de leche',70,'ml','F'],['Aceite',15,'ml','A'],['Sal, pimienta y pimentón',0,'','A']],
+p:[['Prendé el fuego y calentá el disco con el aceite a fuego fuerte.',10],['Salpimentá el pollo y doralo con la piel hacia abajo hasta que quede bien dorado; dalo vuelta.',15],['Sumá la cebolla, el morrón y la parte blanca del verdeo en juliana. Rehogá hasta que estén transparentes.',8],['Desglasá con el vino blanco raspando el fondo y dejá evaporar el alcohol.',3],['Agregá las papas en cubos, tapá y cociná a fuego medio revolviendo cada tanto. Si se seca, un chorrito de agua.',30],['Incorporá la crema y la parte verde del verdeo picada. Cociná destapado hasta que espese.',8],['Ajustá la sal y serví directo del disco.',0]],
+tip:'Sin crema: queso crema diluido en un poco de leche. El vino blanco se puede cambiar por caldo con un chorrito de limón.',vino:'Chardonnay o Torrontés',fuego:'Fuerte para dorar, medio el resto.'},
+{id:'estofado-criollo',n:'Estofado criollo al disco',t:'disco',c:'vacuna',d:['stacc'],f:2,m:120,desc:'Carne tierna en salsa de vino tinto con papas, batatas y verduras.',
+i:[['Paleta o tapa de nalga en cubos',350,'g','C'],['Cebolla',.5,'u','V'],['Morrón rojo',.33,'u','V'],['Zanahoria',.5,'u','V'],['Papas',200,'g','V'],['Batata',100,'g','V'],['Ajo',1,'dte','V'],['Tomate triturado',100,'g','A'],['Vino tinto',80,'ml','B'],['Caldo de carne',150,'ml','A'],['Laurel, pimentón y ají molido',0,'','A'],['Aceite',15,'ml','A']],
+p:[['Calentá el disco con aceite a fuego fuerte y sellá la carne en tandas, sin amontonar.',12],['Corré la carne al borde y rehogá cebolla, morrón, ajo y zanahoria en el centro.',10],['Condimentá con pimentón y ají molido, mezclá todo y mojá con el vino tinto.',4],['Agregá el tomate, el caldo y el laurel. Tapá y cociná a fuego suave.',50],['Sumá papas y batatas en cubos grandes. Seguí tapado, revolviendo cada tanto.',35],['Destapá los últimos minutos para que la salsa espese. Ajustá sal.',10]],
+tip:'Si la carne todavía está dura, dale 20 minutos más antes de poner las papas: la carne manda.',vino:'Malbec',fuego:'Fuerte al sellar y después brasa suave y pareja.'},
+{id:'bondiola-cerveza',n:'Bondiola al disco con cerveza y mostaza',t:'disco',c:'cerdo',d:[],f:2,m:90,desc:'Cerdo jugoso con una salsa agridulce de cerveza, mostaza y miel.',
+i:[['Bondiola de cerdo en cubos',330,'g','C'],['Cebolla',.5,'u','V'],['Morrón rojo',.25,'u','V'],['Papas o papines',200,'g','V'],['Cerveza rubia',150,'ml','B'],['Mostaza',1,'cda','A'],['Miel',1,'cdta','A'],['Romero, sal y pimienta',0,'','A'],['Aceite',15,'ml','A']],
+p:[['Dorá la bondiola en el disco bien caliente con aceite.',12],['Agregá cebolla y morrón en pluma y rehogá.',8],['Mezclá la cerveza con la mostaza y la miel, y volcalo al disco.',2],['Sumá las papas, el romero, tapá y cociná a fuego medio.',40],['Destapá y dejá reducir hasta que la salsa quede brillante.',10]],
+tip:'Para sin TACC usá cerveza sin TACC y mostaza certificada.',vino:'Una cerveza roja o un Bonarda',fuego:'Medio y parejo.'},
+{id:'lentejas-disco',n:'Guiso de lentejas al disco',t:'disco',c:'vacuna',d:['stacc'],f:1,m:100,desc:'Para el invierno mendocino: lentejas, chorizo colorado, panceta y carne.',
+i:[['Lentejas',90,'g','A'],['Carnaza en cubos',120,'g','C'],['Chorizo colorado',60,'g','F'],['Panceta',40,'g','F'],['Cebolla',.4,'u','V'],['Morrón rojo',.25,'u','V'],['Zanahoria',.4,'u','V'],['Papa',120,'g','V'],['Zapallo',100,'g','V'],['Tomate triturado',100,'g','A'],['Caldo',350,'ml','A'],['Pimentón, comino y laurel',0,'','A']],
+p:[['Dejá las lentejas en remojo de 2 a 8 horas (opcional, acorta la cocción).',0],['Dorá la panceta y el chorizo en rodajas en el disco, sin aceite.',8],['Sumá la carne y sellala.',8],['Agregá cebolla, morrón y zanahoria picados. Rehogá.',8],['Condimentá, agregá tomate, lentejas escurridas, papa, zapallo y caldo. Tapá.',45],['Revolvé cada tanto y agregá caldo si hace falta. Se sirve espeso.',15]],
+tip:'Para sin TACC: chorizo, panceta y caldo con el logo. Queda mejor recalentado al día siguiente.',vino:'Bonarda',fuego:'Medio, después bajo.'},
+{id:'locro',n:'Locro al disco',t:'disco',c:'cerdo',d:['stacc'],f:3,m:240,desc:'Para el 25 de Mayo o cualquier día frío. Lleva tiempo, pero vale cada minuto.',
+i:[['Maíz blanco partido',70,'g','A'],['Porotos alubia',40,'g','A'],['Zapallo',200,'g','V'],['Falda o osobuco',150,'g','C'],['Pechito de cerdo',80,'g','C'],['Panceta',40,'g','F'],['Chorizo colorado',50,'g','F'],['Cebolla',.3,'u','V'],['Cebolla de verdeo (para la salsita)',.2,'atado','V'],['Pimentón y comino',0,'','A'],['Grasa o aceite',20,'ml','A']],
+p:[['La noche anterior, dejá maíz y porotos en remojo por separado.',0],['En el disco con un poco de grasa, dorá la panceta, el chorizo, la falda y el pechito.',15],['Sumá la cebolla picada, después maíz y porotos escurridos. Cubrí con agua caliente.',5],['Cociná a fuego bajo, tapado, revolviendo cada tanto y agregando agua caliente.',120],['Agregá el zapallo en cubos: se tiene que deshacer y espesar el locro.',60],['Salsita: verdeo picado frito en aceite con pimentón y una pizca de comino. Se pone arriba de cada plato.',5]],
+tip:'Paciencia y fuego bajo: si hierve fuerte se pega. Embutidos certificados para sin TACC.',vino:'Malbec joven',fuego:'Bajo y constante durante horas.'},
+{id:'paella',n:'Paella criolla al disco',t:'disco',c:'mar',d:['stacc'],f:3,m:70,desc:'Pollo, mariscos y arroz con azafrán. Plato de lucimiento para el centro de la mesa.',
+i:[['Arroz doble carolina o bomba',90,'g','A'],['Pollo en trozos chicos',150,'g','C'],['Mix de mariscos',120,'g','P'],['Langostinos enteros',60,'g','P'],['Calamar en aros',60,'g','P'],['Morrón rojo',.25,'u','V'],['Tomate',.5,'u','V'],['Ajo',1,'dte','V'],['Arvejas',30,'g','A'],['Limón',.25,'u','V'],['Vino blanco',40,'ml','B'],['Caldo de pescado o de ave',300,'ml','A'],['Azafrán o cúrcuma y pimentón',0,'','A'],['Aceite de oliva',20,'ml','A']],
+p:[['Dorá el pollo en el disco con aceite de oliva. Reservá en el borde.',12],['Saltá langostinos y calamar 2 minutos y retiralos.',3],['Hacé un sofrito con morrón, ajo y tomate rallado.',8],['Agregá el arroz, nacarálo 2 minutos y mojá con el vino.',3],['Volcá el caldo caliente con azafrán y pimentón. Distribuí el arroz parejo y NO revuelvas más.',10],['Acomodá pollo, mariscos y arvejas arriba. Cociná a fuego medio.',12],['Sumá los langostinos y el calamar, tapá con papel o lienzo y dejá reposar.',5],['Serví con gajos de limón.',0]],
+tip:'El "socarrat" (la costrita del fondo) es la parte más buscada: los últimos 2 minutos subí el fuego y escuchá cómo crepita.',vino:'Torrontés o un rosado',fuego:'Fuerte al principio, medio cuando entra el caldo.'},
+{id:'arroz-pollo',n:'Arroz con pollo al disco',t:'disco',c:'pollo',d:['stacc'],f:1,m:60,desc:'Rendidor, barato y siempre bien recibido.',
+i:[['Pollo trozado',250,'g','C'],['Arroz',90,'g','A'],['Cebolla',.4,'u','V'],['Morrón rojo',.3,'u','V'],['Arvejas',30,'g','A'],['Caldo de ave',250,'ml','A'],['Cúrcuma o azafrán',0,'','A'],['Aceite',15,'ml','A']],
+p:[['Dorá el pollo salpimentado en el disco con aceite.',15],['Agregá cebolla y morrón picados y rehogá.',8],['Sumá el arroz y la cúrcuma. Mezclá un minuto.',2],['Agregá el caldo caliente, tapá y cociná sin revolver demasiado.',18],['Incorporá las arvejas, apagá y dejá reposar tapado.',5]],
+tip:'Con muslos deshuesados queda más fácil de servir a los chicos.',vino:'Rosado',fuego:'Medio.'},
+{id:'pollo-ajillo',n:'Pollo al ajillo con limón',t:'disco',c:'pollo',d:['stacc'],f:1,m:60,desc:'Mucho ajo, limón y vino blanco. Simple y adictivo.',
+i:[['Pollo trozado',450,'g','C'],['Ajo',3,'dte','V'],['Limón',.5,'u','V'],['Perejil',.1,'atado','V'],['Papas',200,'g','V'],['Vino blanco',60,'ml','B'],['Aceite',20,'ml','A'],['Sal y pimienta',0,'','A']],
+p:[['Calentá el aceite con los ajos enteros a fuego bajo para perfumar.',5],['Subí el fuego y dorá el pollo de ambos lados.',15],['Agregá las papas en rodajas gruesas y mojá con el vino.',3],['Tapá y cociná a fuego medio, dando vuelta cada tanto.',25],['Terminá con jugo y ralladura de limón y perejil picado.',2]],
+tip:'Que el ajo no se queme: si se oscurece demasiado, sacalo y volvelo a poner al final.',vino:'Sauvignon Blanc',fuego:'Bajo, después medio-fuerte.'},
+{id:'discada',n:'Discada norteña',t:'disco',c:'vacuna',d:['stacc'],f:2,m:60,desc:'Receta mexicana de disco: varias carnes salteadas con picante, para comer en tacos.',
+i:[['Carne vacuna en tiras (nalga)',150,'g','C'],['Cerdo en tiras',100,'g','C'],['Chorizo',50,'g','C'],['Panceta',40,'g','F'],['Salchicha',40,'g','F'],['Cebolla',.4,'u','V'],['Tomate',.5,'u','V'],['Morrón',.25,'u','V'],['Ají picante (jalapeño o putaparió)',.25,'u','V'],['Tortillas de maíz',3,'u','D'],['Limón',.25,'u','V']],
+p:[['Dorá la panceta en el disco hasta que suelte la grasa.',6],['Sumá el chorizo desarmado y la salchicha en rodajas.',6],['Agregá el cerdo y después la carne vacuna. Salteá a fuego fuerte.',12],['Incorporá cebolla, morrón y ají picante. Salteá.',8],['Terminá con el tomate picado y cociná hasta que se integre.',8],['Calentá las tortillas en el borde del disco y armá los tacos con limón.',5]],
+tip:'Para chicos, dejá el picante aparte en un bowl.',vino:'Cerveza bien fría o un Malbec joven',fuego:'Fuerte, salteado constante.'},
+{id:'cazuela-mariscos',n:'Cazuela de mariscos al disco',t:'disco',c:'mar',d:['stacc'],f:3,m:50,desc:'Mariscos y pescado en salsa de tomate, vino blanco y un toque de crema.',
+i:[['Langostinos',100,'g','P'],['Mejillones',120,'g','P'],['Calamar',80,'g','P'],['Filet de merluza o abadejo',100,'g','P'],['Cebolla',.3,'u','V'],['Morrón rojo',.25,'u','V'],['Ajo',1,'dte','V'],['Tomate triturado',100,'g','A'],['Vino blanco',60,'ml','B'],['Crema de leche',40,'ml','F'],['Perejil',.1,'atado','V'],['Aceite de oliva',20,'ml','A']],
+p:[['Sofreí cebolla, morrón y ajo en aceite de oliva.',8],['Agregá el calamar y cociná 3 minutos.',3],['Mojá con el vino, sumá el tomate y dejá reducir.',8],['Acomodá los mejillones, tapá hasta que se abran.',5],['Sumá el pescado en trozos y los langostinos. Cociná sin revolver fuerte.',6],['Terminá con la crema y el perejil.',2]],
+tip:'Descartá los mejillones que no se abran. Pan para mojar en la salsa (sin TACC si hace falta).',vino:'Torrontés',fuego:'Medio-fuerte, cocción corta.'},
+{id:'chop-suey',n:'Chop suey de cerdo al disco',t:'disco',c:'cerdo',d:[],f:2,m:40,desc:'Salteado estilo oriental: rápido, crocante y colorido.',
+i:[['Bondiola o carré en tiras',250,'g','C'],['Zanahoria',.5,'u','V'],['Morrón rojo',.3,'u','V'],['Cebolla',.3,'u','V'],['Repollo',80,'g','V'],['Brotes de soja',50,'g','V'],['Jengibre',0,'','V'],['Salsa de soja',30,'ml','A'],['Arroz para acompañar',70,'g','A'],['Aceite',15,'ml','A']],
+p:[['Cociná el arroz aparte.',18],['Disco muy caliente: salteá el cerdo en tandas y reservá.',8],['Salteá zanahoria, cebolla y morrón en juliana.',5],['Sumá repollo y brotes; deben quedar crocantes.',3],['Volvé la carne, agregá soja y jengibre rallado, saltá un minuto.',2]],
+tip:'Sin TACC: reemplazá la soja por salsa tamari certificada.',vino:'Riesling o una cerveza de trigo',fuego:'Lo más fuerte posible.'},
+{id:'jabali',n:'Jabalí al disco con hongos de pino',t:'disco',c:'cerdo',d:['stacc'],f:3,m:150,desc:'Carne de caza con vino tinto, hongos y papines. Para lucirse.',
+i:[['Carne de jabalí (o bondiola)',350,'g','C'],['Hongos de pino secos',8,'g','A'],['Champiñones',80,'g','V'],['Panceta',40,'g','F'],['Cebolla',.4,'u','V'],['Zanahoria',.3,'u','V'],['Papines',200,'g','V'],['Vino tinto',120,'ml','B'],['Romero y tomillo',0,'','V'],['Aceite',15,'ml','A']],
+p:[['Marinala de víspera en vino tinto con romero (opcional, la tierniza).',0],['Hidratá los hongos de pino en agua tibia y guardá el agua.',20],['Dorá la panceta y sellá la carne escurrida.',15],['Sumá cebolla y zanahoria, después los hongos y los champiñones.',10],['Mojá con el vino y el agua de los hongos. Tapá y cociná a fuego suave.',70],['Agregá los papines y cociná hasta que estén tiernos.',30]],
+tip:'Si no conseguís jabalí, con bondiola sale igual de rico.',vino:'Cabernet Franc',fuego:'Medio y después bajo.'},
+{id:'chivo',n:'Chivito malargüino al disco',t:'disco',c:'cordero',d:['stacc'],f:3,m:120,desc:'Chivito o cordero al Malbec con romero. Bien mendocino.',
+i:[['Chivito o cordero trozado',450,'g','C'],['Ajo',2,'dte','V'],['Cebolla',.4,'u','V'],['Papines',200,'g','V'],['Malbec',120,'ml','B'],['Romero y tomillo',0,'','V'],['Aceite de oliva',20,'ml','A'],['Sal gruesa y pimienta',0,'','A']],
+p:[['Frotá la carne con ajo, sal y romero (si podés, una hora antes).',0],['Dorá la carne en el disco con aceite de oliva, bien de todos lados.',20],['Sumá la cebolla en gajos y mojá con el Malbec.',5],['Tapá y cociná a fuego suave, dando vuelta cada tanto.',60],['Agregá los papines y cociná hasta que estén tiernos y la salsa reducida.',30]],
+tip:'Pedile al carnicero que te lo corte en trozos medianos con hueso: da más sabor.',vino:'Malbec del Valle de Uco',fuego:'Fuerte al dorar, suave después.'},
+{id:'wok-tofu',n:'Salteado de vegetales y tofu',t:'disco',c:'veg',d:['vegano','vegetariano'],f:1,m:35,desc:'Vegano, rápido y crocante.',
+i:[['Tofu firme',150,'g','D'],['Brócoli',100,'g','V'],['Zanahoria',.5,'u','V'],['Morrón rojo',.3,'u','V'],['Zucchini',.5,'u','V'],['Cebolla',.3,'u','V'],['Champiñones',80,'g','V'],['Salsa de soja o tamari',25,'ml','A'],['Jengibre y semillas de sésamo',0,'','D'],['Arroz',70,'g','A'],['Aceite',15,'ml','A']],
+p:[['Cociná el arroz aparte.',18],['Cortá el tofu en cubos y doralo en el disco caliente. Reservá.',8],['Salteá zanahoria y brócoli 3 minutos.',3],['Sumá cebolla, morrón, zucchini y champiñones.',5],['Volvé el tofu, agregá soja y jengibre. Terminá con sésamo.',2]],
+tip:'Con tamari certificado es apto sin TACC.',vino:'Torrontés',fuego:'Fuerte.'},
+{id:'lentejas-veganas',n:'Guiso de lentejas vegano',t:'disco',c:'veg',d:['vegano','vegetariano','stacc'],f:1,m:70,desc:'Todo el sabor del guiso sin carne, con pimentón ahumado.',
+i:[['Lentejas',100,'g','A'],['Zapallo',150,'g','V'],['Papa',120,'g','V'],['Zanahoria',.4,'u','V'],['Cebolla',.4,'u','V'],['Morrón rojo',.3,'u','V'],['Tomate triturado',100,'g','A'],['Caldo de verduras',350,'ml','A'],['Pimentón ahumado y comino',0,'','A'],['Aceite',15,'ml','A']],
+p:[['Rehogá cebolla, morrón y zanahoria en el disco.',10],['Sumá pimentón ahumado y comino, revolvé 30 segundos.',1],['Agregá lentejas, papa, zapallo, tomate y caldo. Tapá.',40],['Revolvé cada tanto y agregá caldo si se seca.',10]],
+tip:'El pimentón ahumado reemplaza el gusto del chorizo.',vino:'Bonarda',fuego:'Medio y después bajo.'},
+{id:'risotto-hongos',n:'Risotto de hongos al disco',t:'disco',c:'veg',d:['vegetariano','stacc'],f:3,m:45,desc:'Cremoso, con hongos de pino y queso. Gourmet de campo.',
+i:[['Arroz carnaroli o arborio',90,'g','A'],['Hongos de pino secos',6,'g','A'],['Champiñones',100,'g','V'],['Cebolla',.3,'u','V'],['Vino blanco',50,'ml','B'],['Caldo de verduras',300,'ml','A'],['Manteca',15,'g','F'],['Queso reggianito rallado',30,'g','F'],['Aceite de oliva',10,'ml','A']],
+p:[['Hidratá los hongos en el caldo caliente.',15],['Rehogá la cebolla en aceite y la mitad de la manteca.',6],['Sumá el arroz y nacaralo 2 minutos. Mojá con el vino.',3],['Agregá el caldo de a cucharones, revolviendo, junto con los hongos y champiñones.',18],['Fuera del fuego: el resto de la manteca y el queso. Tapá 2 minutos y serví.',2]],
+tip:'Necesita el borde del disco templado: cociná en el centro y corré si hierve fuerte.',vino:'Chardonnay con barrica',fuego:'Medio, constante.'},
+{id:'huevos-criollos',n:'Huevos al disco en salsa criolla',t:'disco',c:'veg',d:['vegetariano','stacc'],f:1,m:30,desc:'Huevos que se cocinan en una salsa de tomate y morrones. Ideal para un brunch al fuego.',
+i:[['Huevos',2,'u','F'],['Tomate triturado',150,'g','A'],['Morrón rojo',.5,'u','V'],['Cebolla',.3,'u','V'],['Ajo',1,'dte','V'],['Perejil',.1,'atado','V'],['Comino y pimentón',0,'','A'],['Pan para mojar (opcional)',80,'g','Pa'],['Aceite',15,'ml','A']],
+p:[['Rehogá cebolla, morrón y ajo.',8],['Agregá tomate, comino y pimentón. Cociná hasta que espese.',10],['Hacé huecos y rompé un huevo en cada uno. Tapá.',6],['Cuando la clara esté cuajada y la yema blanda, terminá con perejil.',1]],
+tip:'Sin TACC: pan certificado o directamente sin pan.',vino:'Un rosado fresco',fuego:'Medio.'},
+{id:'curry-garbanzos',n:'Curry de garbanzos y calabaza',t:'disco',c:'veg',d:['vegano','vegetariano','stacc'],f:2,m:45,desc:'Aromático y cremoso con leche de coco.',
+i:[['Garbanzos cocidos',120,'g','A'],['Calabaza',200,'g','V'],['Leche de coco',100,'ml','D'],['Cebolla',.3,'u','V'],['Ajo',1,'dte','V'],['Espinaca',40,'g','V'],['Curry y jengibre',0,'','D'],['Arroz',70,'g','A'],['Aceite',15,'ml','A']],
+p:[['Cociná el arroz aparte.',18],['Rehogá cebolla, ajo y jengibre. Sumá el curry 30 segundos.',8],['Agregá la calabaza en cubos chicos y un poco de agua. Tapá.',15],['Sumá garbanzos y leche de coco y cociná hasta espesar.',8],['Al final, la espinaca hasta que se marchite.',2]],
+tip:'Curry certificado para sin TACC (algunas mezclas tienen harina).',vino:'Torrontés',fuego:'Medio.'},
+{id:'fideos-bolo',n:'Fideos al disco con boloñesa',t:'disco',c:'vacuna',d:[],f:1,m:50,desc:'Los fideos se cocinan en la misma salsa. Una sola olla, todos contentos.',
+i:[['Carne picada',150,'g','C'],['Fideos secos (mostachol o tirabuzón)',120,'g','A'],['Tomate triturado',150,'g','A'],['Cebolla',.3,'u','V'],['Zanahoria',.3,'u','V'],['Morrón',.25,'u','V'],['Vino tinto',50,'ml','B'],['Queso rallado',25,'g','F'],['Orégano y laurel',0,'','A'],['Aceite',15,'ml','A']],
+p:[['Rehogá cebolla, morrón y zanahoria picados.',8],['Sumá la carne picada y dorala desgranándola.',8],['Mojá con el vino, agregá tomate, orégano, laurel y el doble de agua que de tomate.',10],['Cuando hierva, sumá los fideos secos y cociná revolviendo, agregando agua si hace falta.',12],['Serví con queso rallado.',0]],
+tip:'Sin TACC: fideos y queso rallado certificados.',vino:'Bonarda o Sangiovese',fuego:'Medio-fuerte.'},
+{id:'tortilla-papas',n:'Tortilla de papas en el disco',t:'disco',c:'veg',d:['vegetariano','stacc'],f:2,m:45,desc:'Jugosa por dentro. El truco está en el giro.',
+i:[['Papas',250,'g','V'],['Huevos',2,'u','F'],['Cebolla',.3,'u','V'],['Aceite',40,'ml','A'],['Sal',0,'','A']],
+p:[['Cortá las papas en láminas finas y confitalas en bastante aceite a fuego bajo, con la cebolla.',20],['Escurrí y mezclá con los huevos batidos y sal. Dejá reposar 5 minutos.',5],['Volvé al disco con poco aceite y armá la tortilla en el centro, a fuego bajo.',6],['Dala vuelta con una tapa o una plancha y cociná el otro lado.',4]],
+tip:'En el disco conviene hacer varias tortillas chicas en vez de una grande.',vino:'Rosado',fuego:'Bajo.'},
+{id:'matambre-pizza',n:'Matambre a la pizza a la plancheta',t:'plancha',c:'vacuna',d:['stacc'],f:2,m:120,desc:'Tierno y gratinado, la estrella de la plancheta.',
+i:[['Matambre vacuno',350,'g','C'],['Leche (para tiernizar)',100,'ml','F'],['Salsa de tomate',60,'g','A'],['Mozzarella',90,'g','F'],['Jamón cocido (opcional)',30,'g','F'],['Aceitunas',4,'u','A'],['Orégano y ají molido',0,'','A']],
+p:[['Tiernizalo: cocinalo tapado con leche (o hervido) a fuego bajo hasta que esté tierno.',75],['Pasalo a la plancheta caliente del lado de la carne para dorar.',10],['Dalo vuelta: salsa, jamón, mozzarella, aceitunas y orégano.',3],['Tapá (una tapa de olla o papel aluminio) hasta que el queso se funda.',8]],
+tip:'Elegí un matambre fino de novillito. Jamón y salsa certificados para sin TACC.',vino:'Bonarda',fuego:'Medio con tapa.'},
+{id:'smash',n:'Smash burgers a la plancheta',t:'plancha',c:'vacuna',d:[],f:1,m:25,desc:'Bolitas de carne aplastadas contra la plancha muy caliente: costra crocante.',
+i:[['Carne picada con 20% de grasa',200,'g','C'],['Pan de hamburguesa',1,'u','Pa'],['Queso cheddar',2,'feta','F'],['Cebolla',.25,'u','V'],['Panceta (opcional)',2,'feta','F'],['Pepinillos, mostaza y ketchup',0,'','A']],
+p:[['Armá bolitas de 100 g sin amasar demasiado.',3],['Plancheta al máximo: apoyá la bolita con cebolla en láminas encima y aplastala fuerte con una espátula.',2],['Salá, esperá que se forme la costra y dala vuelta raspando.',2],['Cheddar arriba, 1 minuto más. Tostá el pan en la plancha.',1],['Armá con dos medallones, pepinillos y salsas.',0]],
+tip:'Sin TACC: pan certificado y salsas con logo.',vino:'Cerveza IPA o un Malbec',fuego:'Máximo.'},
+{id:'provoleta',n:'Provoleta con chimichurri',t:'plancha',c:'entrada',d:['vegetariano','stacc'],f:1,m:15,desc:'La entrada infaltable mientras se termina lo principal.',
+i:[['Queso provolone en rodaja',80,'g','F'],['Orégano y ají molido',0,'','A'],['Aceite de oliva',10,'ml','A'],['Tomates cherry',4,'u','V']],
+p:[['Espolvoreá la provoleta con orégano y dejala orear 30 minutos en la heladera.',0],['Plancheta bien caliente: apoyala y no la toques hasta que se dore.',4],['Dala vuelta con espátula ancha y dorá el otro lado.',3],['Serví con oliva, ají y los cherry dorados al lado.',0]],
+tip:'Si la plancha no está bien caliente, se pega: paciencia.',vino:'Malbec',fuego:'Fuerte.'},
+{id:'bife-manteca',n:'Bife de chorizo con manteca de hierbas',t:'plancha',c:'vacuna',d:['stacc'],f:2,m:30,desc:'Corte grueso sellado a la plancha, terminado con manteca de ajo y romero.',
+i:[['Bife de chorizo (3 cm)',350,'g','C'],['Manteca',20,'g','F'],['Ajo',1,'dte','V'],['Romero y perejil',0,'','V'],['Papas para rejilla',200,'g','V'],['Sal en escamas y pimienta',0,'','A']],
+p:[['Sacá la carne de la heladera 30 minutos antes.',0],['Hervi las papas en rodajas gruesas 8 minutos y doralas en la plancha.',15],['Plancha al máximo: sellá el bife 4 minutos por lado para jugoso.',8],['Último minuto: manteca, ajo aplastado y romero; bañá la carne con la manteca.',1],['Dejá reposar 5 minutos y salá al cortar.',5]],
+tip:'Punto: 52 °C jugoso, 57 °C a punto, 63 °C cocido (con termómetro de pinche).',vino:'Malbec de altura',fuego:'Máximo.'},
+{id:'suprema-limon',n:'Suprema de pollo al limón y hierbas',t:'plancha',c:'pollo',d:['stacc'],f:1,m:25,desc:'Liviana y rápida, para cuando hace calor.',
+i:[['Pechuga de pollo',300,'g','C'],['Limón',.5,'u','V'],['Ajo',1,'dte','V'],['Tomillo',0,'','V'],['Aceite de oliva',15,'ml','A'],['Mix de hojas para ensalada',60,'g','V']],
+p:[['Abrí la pechuga en mariposa para que quede pareja.',3],['Marinala 15 minutos con limón, ajo, tomillo y oliva.',15],['Plancha fuerte: 4 a 5 minutos por lado.',10],['Serví con la ensalada y un hilo de oliva.',0]],
+tip:'El pollo se come siempre bien cocido: 74 °C en el centro.',vino:'Sauvignon Blanc',fuego:'Fuerte.'},
+{id:'langostinos-ajillo',n:'Langostinos al ajillo a la plancheta',t:'plancha',c:'mar',d:['stacc'],f:3,m:20,desc:'Pocas cosas y mucho sabor. Pura picada gourmet.',
+i:[['Langostinos enteros',200,'g','P'],['Ajo',3,'dte','V'],['Perejil',.1,'atado','V'],['Ají picante',0,'','V'],['Aceite de oliva',30,'ml','A'],['Limón',.25,'u','V'],['Vino blanco',20,'ml','B']],
+p:[['Limpiá los langostinos dejando la cola.',10],['Calentá la oliva con ajo laminado y ají en la plancha a fuego medio.',2],['Subí el fuego y sumá los langostinos: 1 a 2 minutos por lado.',3],['Chorrito de vino, limón y perejil.',1]],
+tip:'Se pasan rápido: cuando se curvan en C, están.',vino:'Torrontés',fuego:'Fuerte.'},
+{id:'trucha-almendras',n:'Trucha con manteca, limón y almendras',t:'plancha',c:'mar',d:['stacc'],f:2,m:25,desc:'Clásico de montaña con trucha de criadero.',
+i:[['Trucha (filet o mariposa)',250,'g','P'],['Almendras fileteadas',15,'g','D'],['Manteca',20,'g','F'],['Limón',.5,'u','V'],['Perejil',.1,'atado','V'],['Papines',150,'g','V']],
+p:[['Hervi los papines y terminalos en la plancha.',20],['Secá bien la trucha y apoyala del lado de la piel en la plancha caliente con un poco de manteca.',5],['Dala vuelta 1 minuto.',1],['En la plancha: manteca, almendras y limón hasta dorar. Bañá el pescado.',2]],
+tip:'Secar bien la piel es lo que hace que no se pegue.',vino:'Chardonnay',fuego:'Medio-fuerte.'},
+{id:'fajitas',n:'Fajitas de entraña a la plancheta',t:'plancha',c:'vacuna',d:[],f:1,m:35,desc:'Carne, morrones y cebolla para armar en tortillas con guacamole.',
+i:[['Entraña o vacío',250,'g','C'],['Morrón rojo',.5,'u','V'],['Morrón verde',.25,'u','V'],['Cebolla',.5,'u','V'],['Tortillas de trigo',3,'u','A'],['Palta',.5,'u','V'],['Limón',.25,'u','V'],['Tomate',.25,'u','V'],['Comino, pimentón y ají',0,'','A']],
+p:[['Condimentá la carne con comino, pimentón y ají.',5],['Plancha fuerte: cociná la carne y cortala en tiras finas contra la fibra.',10],['Salteá morrones y cebolla en tiras.',8],['Guacamole: palta pisada, limón, tomate picado y sal.',5],['Calentá las tortillas y armá.',2]],
+tip:'Sin TACC: tortillas de maíz certificadas.',vino:'Malbec joven o cerveza',fuego:'Fuerte.'},
+{id:'brochetas-cerdo',n:'Brochetas de cerdo, miel y mostaza',t:'plancha',c:'cerdo',d:['stacc'],f:1,m:40,desc:'A los chicos les encanta armarlas.',
+i:[['Bondiola en cubos',250,'g','C'],['Morrón',.3,'u','V'],['Cebolla',.3,'u','V'],['Zucchini',.3,'u','V'],['Miel',1,'cda','A'],['Mostaza',1,'cda','A'],['Ajo',1,'dte','V'],['Palitos de brochette',3,'u','A']],
+p:[['Remojá los palitos en agua para que no se quemen.',15],['Marinada: miel, mostaza y ajo. Mezclá con el cerdo.',15],['Armá alternando carne y verduras.',10],['Plancha a fuego medio, girando hasta dorar de todos lados.',14]],
+tip:'Mostaza certificada para sin TACC.',vino:'Rosado o un Bonarda',fuego:'Medio.'},
+{id:'hamb-lentejas',n:'Hamburguesas de lentejas',t:'plancha',c:'veg',d:['vegano','vegetariano'],f:2,m:40,desc:'Veganas, económicas y bien sabrosas.',
+i:[['Lentejas cocidas',120,'g','A'],['Avena',30,'g','D'],['Zanahoria rallada',.3,'u','V'],['Cebolla',.2,'u','V'],['Ajo',1,'dte','V'],['Comino y pimentón',0,'','A'],['Pan de hamburguesa',1,'u','Pa'],['Lechuga y tomate',.25,'u','V']],
+p:[['Rehogá cebolla, ajo y zanahoria.',6],['Pisá las lentejas y mezclá con el rehogado, avena y condimentos.',5],['Formá medallones y llevalos a la heladera para que tomen cuerpo.',20],['Plancha con un poco de aceite, 4 minutos por lado.',8]],
+tip:'Sin TACC: avena y pan certificados.',vino:'Cerveza rubia',fuego:'Medio.'},
+{id:'vegetales-cabra',n:'Vegetales grillados con queso de cabra y miel',t:'plancha',c:'veg',d:['vegetariano','stacc'],f:2,m:30,desc:'Colorido, con nueces y un toque dulce.',
+i:[['Berenjena',.3,'u','V'],['Zucchini',.4,'u','V'],['Morrón rojo',.4,'u','V'],['Cebolla morada',.3,'u','V'],['Hongos portobello',1,'u','V'],['Queso de cabra',50,'g','F'],['Miel',1,'cdta','A'],['Nueces',15,'g','D'],['Aceite de oliva',15,'ml','A']],
+p:[['Cortá los vegetales en láminas de 1 cm y pintalos con oliva y sal.',8],['Grillalos en la plancha caliente sin moverlos hasta marcar.',15],['Armá en fuente con el queso desmenuzado, nueces y un hilo de miel.',3]],
+tip:'Las berenjenas salen mejor si las salás 20 minutos antes y las secás.',vino:'Rosado de Malbec',fuego:'Fuerte.'},
+{id:'choripan',n:'Choripán gourmet con criolla',t:'plancha',c:'cerdo',d:[],f:1,m:30,desc:'El de siempre, pero con chimichurri casero y salsa criolla.',
+i:[['Chorizo parrillero',2,'u','C'],['Pan francés o baguetín',1,'u','Pa'],['Tomate',.5,'u','V'],['Cebolla',.25,'u','V'],['Morrón',.2,'u','V'],['Perejil',.1,'atado','V'],['Ajo',1,'dte','V'],['Vinagre',15,'ml','A'],['Aceite',25,'ml','A'],['Orégano y ají molido',0,'','A']],
+p:[['Chimichurri: perejil, ajo, orégano, ají, vinagre y aceite. Mejor el día anterior.',10],['Criolla: tomate, cebolla y morrón en cubitos con aceite y vinagre.',8],['Cociná los chorizos a fuego medio, abriéndolos en mariposa a mitad de cocción.',18],['Tostá el pan en la plancha y armá.',2]],
+tip:'Sin TACC: chorizo certificado y pan sin TACC.',vino:'Malbec',fuego:'Medio.'},
+{id:'pizza-plancha',n:'Pizza a la plancheta',t:'plancha',c:'veg',d:['vegetariano'],f:2,m:90,desc:'Masa casera que se dora abajo y se gratina tapada.',
+i:[['Harina 000',120,'g','A'],['Levadura seca',3,'g','A'],['Salsa de tomate',50,'g','A'],['Mozzarella',90,'g','F'],['Aceite de oliva',10,'ml','A'],['Orégano y sal',0,'','A']],
+p:[['Masa: harina, levadura, sal, oliva y 75 ml de agua tibia por porción. Amasá 8 minutos.',10],['Dejá levar tapada.',45],['Estirá fino y cociná un lado en la plancha a fuego medio.',4],['Dala vuelta, poné salsa y mozzarella, y tapá hasta que se funda.',6]],
+tip:'Sin TACC: premezcla certificada (la masa queda más blanda, estirala sobre papel).',vino:'Bonarda',fuego:'Medio con tapa.'},
+{id:'papas-rotas',n:'Papas rotas con chimichurri',t:'plancha',c:'guarni',d:['vegano','vegetariano','stacc'],f:1,m:40,desc:'Crocantes afuera, cremosas adentro.',
+i:[['Papines',250,'g','V'],['Perejil',.1,'atado','V'],['Ajo',1,'dte','V'],['Aceite de oliva',25,'ml','A'],['Vinagre',10,'ml','A'],['Orégano, ají y sal gruesa',0,'','A']],
+p:[['Hervi los papines con cáscara hasta que estén tiernos.',20],['Aplastalos con un vaso sin que se desarmen.',3],['Dorá en la plancha con oliva hasta que estén crocantes.',12],['Cubrí con el chimichurri.',0]],
+tip:'Secá bien las papas después de hervirlas para que se doren.',vino:'',fuego:'Fuerte.'},
+{id:'anana',n:'Ananá grillado con canela y helado',t:'plancha',c:'postre',d:['vegetariano','stacc'],f:1,m:15,desc:'Postre en 10 minutos con el fuego que quedó.',
+i:[['Ananá',.2,'u','V'],['Azúcar mascabo',10,'g','A'],['Manteca',10,'g','F'],['Canela',0,'','A'],['Helado de crema',100,'g','F']],
+p:[['Cortá el ananá en rodajas gruesas.',3],['Plancha con manteca: dorá las rodajas espolvoreadas con mascabo.',6],['Serví caliente con canela y una bocha de helado.',0]],
+tip:'También sale con duraznos o peras. Helado certificado para sin TACC.',vino:'Un dulce de cosecha tardía',fuego:'Medio.'},
+{id:'panqueques',n:'Panqueques con dulce de leche',t:'plancha',c:'postre',d:['vegetariano'],f:1,m:30,desc:'Clásico argentino, ideal para chicos.',
+i:[['Harina 0000',40,'g','A'],['Leche',80,'ml','F'],['Huevos',.5,'u','F'],['Manteca',5,'g','F'],['Dulce de leche',50,'g','F']],
+p:[['Licuá harina, leche y huevo. Dejá reposar.',15],['Plancha a fuego medio con manteca: volcá un cucharón y extendé fino.',2],['Cuando se despegue el borde, dalo vuelta.',1],['Rellená con dulce de leche y enrollá.',0]],
+tip:'Sin TACC: premezcla y dulce de leche certificados.',vino:'',fuego:'Medio.'},
+{id:'banana-flambe',n:'Bananas flambeadas con ron',t:'plancha',c:'postre',d:['vegetariano','stacc'],f:3,m:15,desc:'Show de fuego para cerrar la noche.',
+i:[['Banana',1,'u','V'],['Manteca',10,'g','F'],['Azúcar',15,'g','A'],['Ron',15,'ml','B'],['Helado de americana',80,'g','F']],
+p:[['Caramelizá azúcar y manteca en la plancha a fuego medio.',3],['Agregá las bananas cortadas a lo largo y doralas.',3],['Fuera del fuego, volcá el ron y encendé con cuidado. Lejos de la cara y de los chicos.',1],['Serví con helado.',0]],
+tip:'Sin ron: jugo de naranja y una pizca de canela.',vino:'',fuego:'Medio.'}
+];
+
+
+/* recetas adicionales en formato texto */
+(function(){const el=document.getElementById('mas');if(!el)return;let r=null;
+ el.textContent.split('\n').forEach(l=>{l=l.trim();if(!l)return;const k=l.slice(0,2),v=l.slice(2).trim(),f=v.split('|').map(x=>x.trim());
+  if(k==='##'){const h=l.slice(3).split('|').map(x=>x.trim());r={id:h[0],n:h[1],t:h[2],c:h[3],d:h[4]==='-'?[]:h[4].split(','),f:+h[5],m:+h[6],desc:h[7]||'',i:[],p:[],tip:'',vino:'',fuego:''};if(!R.some(x=>x.id===r.id))R.push(r);else r={i:[],p:[]};return}
+  if(!r)return;
+  if(k==='+ ')r.i.push([f[0],parseFloat(f[1])||0,f[2]||'',f[3]||'A']);
+  else if(k==='- ')r.p.push([f[0],parseFloat(f[1])||0]);
+  else if(k==='! ')r.tip=v;else if(k==='~ ')r.vino=v;else if(k==='^ ')r.fuego=v;});
+})();
+
+/* ---------- estado local ---------- */
+const KEY='disco-plancheta-v1';
+let S={fav:{},notas:{},videos:{},propias:[],com:{h:2,m:2,n:1},menu:[],tengo:{}};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x)S=Object.assign(S,x)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let F={q:'',tipo:'',cat:'',dieta:'',dif:0,max:0,fav:false,hel:''};
+let V={tab:'recetas',rec:null},geo=null,timers={};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const all=()=>R.concat(S.propias||[]);
+const get=id=>all().find(r=>r.id===id);
+const fac=()=>S.com.h*FH+S.com.m*FM+S.com.n*FN;
+const nf=(x,d=1)=>x.toLocaleString('es-AR',{maximumFractionDigits:d});
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
+function qty(q,u,shop){
+ if(!u||!q)return 'a gusto';
+ if(u==='g'||u==='ml'){let v=q<100?Math.ceil(q/5)*5:Math.ceil(q/10)*10;if(shop&&v>300)v=Math.ceil(v/50)*50;
+  if(v>=1000)return nf(v/1000,2)+(u==='g'?' kg':' L');return nf(v,0)+' '+u}
+ if(u==='cda'||u==='cdta'){const v=Math.max(.5,Math.round(q*2)/2);return nf(v)+' '+u}
+ const v=shop?Math.ceil(q-0.05):Math.max(.5,Math.ceil(q*2)/2);
+ return nf(v)+' '+(u==='dte'&&v===1?'diente':u==='u'?(v===1?'unidad':'unidades'):u==='atado'?(v===1?'atado':'atados'):UL[u]||u);
+}
+const ico=(on)=>`<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill="${on?'#e0a21a':'none'}" stroke="${on?'#e0a21a':'currentColor'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const mapUrl=sec=>{const q=encodeURIComponent(SEC[sec][1]+(geo?'':' cerca de mí'));return 'https://www.google.com/maps/search/'+q+(geo?`/@${geo[0]},${geo[1]},15z`:'')};
+const ytId=u=>{const m=String(u||'').match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);return m?m[1]:null};
+const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+
+/* ---------- pestañas ---------- */
+function tabs(){
+ const t=[['recetas','Recetas'],['menu','Mi menú y compras'],['guia','Guía del fogonero'],['mias','Mis recetas y archivo']];
+ $('#tabs').innerHTML=t.map(([k,l])=>`<button data-tab="${k}" class="${V.tab===k||(k==='recetas'&&V.tab==='receta')?'on':''}">${l}${k==='menu'&&S.menu.length?`<span class="badge">${S.menu.length}</span>`:''}</button>`).join('');
+}
+function go(tab,rec){V.tab=tab;V.rec=rec||null;stopCook();render();window.scrollTo({top:tab==='receta'?document.querySelector('nav').offsetTop:0})}
+
+/* ---------- comensales ---------- */
+function comHtml(){
+ const c=[['h','Hombres'],['m','Mujeres'],['n','Niños']];
+ return `<div class="com">${c.map(([k,l])=>`<div class="st"><span>${l}</span><div><button data-com="${k}" data-d="-1" aria-label="Menos ${l}">−</button><b>${S.com[k]}</b><button data-com="${k}" data-d="1" aria-label="Más ${l}">+</button></div></div>`).join('')}</div>
+ <p class="note">Se calcula 350 g de proteína por hombre, 250 g por mujer y 150 g por niño, y el resto en la misma proporción. Equivale a ${nf(fac())} porciones.</p>`;
+}
+
+/* ---------- lista de recetas ---------- */
+function filtered(){
+ const q=norm(F.q),hel=F.hel.split(',').map(s=>norm(s.trim())).filter(Boolean);
+ let L=all().filter(r=>(!F.tipo||r.t===F.tipo)&&(!F.cat||r.c===F.cat)&&(!F.dieta||(r.d||[]).includes(F.dieta))&&(!F.dif||r.f===F.dif)&&(!F.max||r.m<=F.max)&&(!F.fav||S.fav[r.id])
+  &&(!q||norm(r.n+' '+r.desc+' '+r.i.map(x=>x[0]).join(' ')).includes(q)));
+ if(hel.length){L=L.map(r=>{const t=norm(r.i.map(x=>x[0]).join(' '));return [r,hel.filter(h=>t.includes(h)).length]}).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(([r,k])=>(r._k=k,r))}
+ else L.forEach(r=>delete r._k);
+ return L;
+}
+function card(r){
+ return `<div class="card"><button class="star" data-fav="${esc(r.id)}" aria-label="Favorito">${ico(S.fav[r.id])}</button>
+ <a href="#" data-open="${esc(r.id)}" style="color:inherit;text-decoration:none;display:flex;flex-direction:column;gap:8px;flex:1">
+ <h3>${esc(r.n)}</h3><div class="k">${esc(CATS[r.c]||'')} · ${r.m} min · ${DIF[r.f]||''}${r._k?` · usa ${r._k} de lo que tenés`:''}</div>
+ <div class="muted" style="font-size:15px">${esc(r.desc||'')}</div>
+ <div class="tags"><span class="tag ${r.t==='disco'?'d':'p'}">${r.t==='disco'?'Disco':'Plancheta'}</span>${(r.d||[]).map(x=>`<span class="tag g">${DIET[x]}</span>`).join('')}${r.own?'<span class="tag">Propia</span>':''}</div></a></div>`;
+}
+function vRecetas(){
+ const L=filtered(),ch=(k,v,l)=>`<button class="chip ${F[k]===v?'on':''}" data-f="${k}" data-v="${v}">${l}</button>`;
+ return `<div class="filt">
+ <div class="w"><label for="q">Buscar plato o ingrediente</label><input id="q" type="search" value="${esc(F.q)}" placeholder="pollo, hongos, matambre…"></div>
+ <div class="w"><label for="hel">Tengo en la heladera</label><input id="hel" type="text" value="${esc(F.hel)}" placeholder="separá con comas: zapallo, panceta"></div>
+ <div><label for="dif">Dificultad</label><select id="dif"><option value="0">Todas</option>${[1,2,3].map(x=>`<option value="${x}" ${F.dif===x?'selected':''}>${DIF[x]}</option>`).join('')}</select></div>
+ <div><label for="max">Tiempo</label><select id="max"><option value="0">Cualquiera</option>${[30,60,90].map(x=>`<option value="${x}" ${F.max===x?'selected':''}>Hasta ${x} min</option>`).join('')}</select></div>
+ <div><label>&nbsp;</label><button class="btn" id="ruleta" style="width:100%">¿Qué cocino hoy?</button></div></div>
+ <div class="chips">${ch('tipo','','Disco y plancheta')}${ch('tipo','disco','Solo disco')}${ch('tipo','plancha','Solo plancheta')}${ch('dieta','stacc','Sin TACC')}${ch('dieta','vegetariano','Vegetariana')}${ch('dieta','vegano','Vegana')}<button class="chip ${F.fav?'on':''}" id="ffav">Mis favoritas</button></div>
+ <div class="chips">${ch('cat','','Todas')}${Object.entries(CATS).map(([k,l])=>ch('cat',k,l)).join('')}</div>
+ <div class="muted">${L.length} receta${L.length===1?'':'s'}</div>
+ ${L.length?`<div class="grid">${L.map(card).join('')}</div>`:`<div class="empty">No hay recetas con esos filtros. Probá sacar alguno.</div>`}
+ <p class="note">Las recetas marcadas sin TACC son aptas solo si usás productos certificados con el logo oficial.</p>`;
+}
+
+/* ---------- detalle ---------- */
+function shopFor(ids){
+ const k=fac(),M={};
+ ids.forEach(id=>{const r=get(id);if(!r)return;r.i.forEach(([n,q,u,s])=>{const key=norm(n)+'|'+(u||'');if(!M[key])M[key]={n,q:0,u,s:s||'A',key};M[key].q+=(q||0)*k})});
+ return Object.values(M);
+}
+function shopHtml(items,check){
+ return SO.filter(s=>items.some(x=>x.s===s)).map(s=>`<h3><span>${SEC[s][0]}</span><a href="${mapUrl(s)}" target="_blank" rel="noopener">Dónde comprar</a></h3>`+
+  items.filter(x=>x.s===s).map(x=>check?`<label class="${S.tengo[x.key]?'ok':''}"><input type="checkbox" data-tengo="${esc(x.key)}" ${S.tengo[x.key]?'checked':''}><span>${esc(x.n)}</span><b>${qty(x.q,x.u,1)}</b></label>`:`<label><span>${esc(x.n)}</span><b>${qty(x.q,x.u,1)}</b></label>`).join('')).join('');
+}
+function shopText(items,title){
+ return title+'\n'+SO.filter(s=>items.some(x=>x.s===s&&!S.tengo[x.key])).map(s=>'\n'+SEC[s][0].toUpperCase()+'\n'+items.filter(x=>x.s===s&&!S.tengo[x.key]).map(x=>'- '+x.n+': '+qty(x.q,x.u,1)).join('\n')).join('\n');
+}
+function vReceta(){
+ const r=get(V.rec);if(!r)return '<div class="empty">Esa receta no existe.</div>';
+ const k=fac(),vid=S.videos[r.id]||r.video,yid=ytId(vid),inMenu=S.menu.includes(r.id);
+ return `<button class="btn s" data-back>← Volver a las recetas</button>
+ <div class="det"><div>
+  <div class="box"><div class="tags" style="margin:0 0 10px"><span class="tag ${r.t==='disco'?'d':'p'}">${r.t==='disco'?'Disco':'Plancheta'}</span>${(r.d||[]).map(x=>`<span class="tag g">${DIET[x]}</span>`).join('')}</div>
+   <h1>${esc(r.n)}</h1><p class="muted">${esc(CATS[r.c]||'')} · ${r.m} min · ${DIF[r.f]||''}</p><p>${esc(r.desc||'')}</p>
+   <div class="row"><button class="btn" data-cook="${esc(r.id)}">Modo cocina</button><button class="btn ${inMenu?'s':'v'}" data-menu="${esc(r.id)}">${inMenu?'Quitar del menú':'Sumar al menú'}</button><button class="star" style="position:static" data-fav="${esc(r.id)}" aria-label="Favorito">${ico(S.fav[r.id])}</button></div></div>
+  <div class="box"><h2>¿Cuántos son?</h2>${comHtml()}</div>
+  <div class="box"><h2>Ingredientes</h2><ul class="ing">${r.i.map(([n,q,u])=>`<li><span>${esc(n)}</span><b>${qty((q||0)*k,u)}</b></li>`).join('')}</ul>
+   <div class="row" style="margin-top:14px"><button class="btn s" data-shop1="${esc(r.id)}">Lista de compras</button></div></div>
+ </div><div>
+  <div class="box"><h2>Paso a paso</h2><ol class="steps">${r.p.map(([t,mm],j)=>`<li>${esc(t)}${mm?`<br><button class="tm" data-tm="${j}" data-min="${mm}">Temporizador ${mm} min</button>`:''}</li>`).join('')}</ol></div>
+  <div class="box"><h2>Fuego y secretos</h2>${r.fuego?`<p><b>Fuego:</b> ${esc(r.fuego)}</p>`:''}${r.tip?`<p><b>Tip:</b> ${esc(r.tip)}</p>`:''}${r.vino?`<p><b>Para tomar:</b> ${esc(r.vino)}</p>`:''}</div>
+  <div class="box"><h2>Video</h2>${yid&&!framed?`<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${yid}" allowfullscreen title="Video de la receta"></iframe></div>`:''}
+   ${yid&&framed?`<p><a href="https://www.youtube.com/watch?v=${yid}" target="_blank" rel="noopener">Ver tu video guardado en YouTube</a></p>`:''}
+   <p><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(r.n+' receta')}" target="_blank" rel="noopener">Buscar videos de esta receta en YouTube</a></p>
+   <label for="vurl">¿Encontraste uno que te gusta? Pegá el link y queda guardado</label><div class="row"><input id="vurl" type="url" value="${esc(S.videos[r.id]||'')}" placeholder="https://youtube.com/…" style="flex:1"><button class="btn s" data-vsave="${esc(r.id)}">Guardar</button></div></div>
+  <div class="box"><h2>Mis notas</h2><textarea id="nota" data-nota="${esc(r.id)}" placeholder="Ej.: a Poroto le gusta con más ají">${esc(S.notas[r.id]||'')}</textarea><p class="note">Se guardan solas en este dispositivo.</p></div>
+ </div></div>`;
+}
+
+/* ---------- menú ---------- */
+function vMenu(){
+ const ids=S.menu.filter(get),items=shopFor(ids),ad=S.com.h+S.com.m,n=S.com.n,tot=ad+n;
+ if(!ids.length)return `<div class="empty"><h2 style="color:var(--ink)">Tu menú está vacío</h2><p>Entrá a una receta y tocá “Sumar al menú”. Podés armar entrada, principal, guarnición y postre, y acá se junta todo en una sola lista.</p><button class="btn" data-tab="recetas">Ver recetas</button></div>`;
+ return `<div class="cols"><div>
+ <div class="box"><h2>El menú</h2><ul class="ing">${ids.map(id=>{const r=get(id);return `<li><a href="#" data-open="${esc(id)}">${esc(r.n)}</a><button class="btn s" data-menu="${esc(id)}" style="min-height:36px;padding:6px 12px">Quitar</button></li>`}).join('')}</ul></div>
+ <div class="box"><h2>¿Cuántos son?</h2>${comHtml()}</div>
+ <div class="box"><h2>Bebidas y hielo</h2><p class="note" style="margin-top:0">Cálculo orientativo para ${tot} personas (${ad} adultos):</p>
+ <ul class="ing"><li><span>Vino (si toman vino)</span><b>${Math.ceil(ad*.5)} botellas</b></li><li><span>Cerveza (si toman cerveza)</span><b>${nf(Math.ceil(ad*1.2))} L</b></li><li><span>Agua y gaseosa</span><b>${nf(Math.ceil(ad*.5+n*.75))} L</b></li><li><span>Hielo</span><b>${Math.max(1,Math.ceil(tot/3))} kg</b></li><li><span>Leña dura (disco de 2 h)</span><b>8 a 10 kg</b></li></ul>
+ <p class="note">Si hace calor, sumá un 30 % más de bebida y hielo.</p></div>
+ </div><div><div class="box shop"><h2>Lista de compras</h2>
+  <div class="row"><button class="btn" id="copyList">Copiar lista</button><a class="btn v" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(shopText(items,'Compras para la juntada'))}">Mandar por WhatsApp</a><button class="btn s" id="geo">Usar mi ubicación</button><button class="btn s" id="clrT">Destildar todo</button></div>
+  <p class="note">Tildá lo que ya tenés o ya compraste: desaparece de la lista que copiás o mandás.${geo?' Ubicación activada.':''}</p>
+  ${shopHtml(items,true)}</div></div></div>`;
+}
+
+/* ---------- guía ---------- */
+function vGuia(){
+ return `<div class="guide" style="max-width:900px">
+ <h2>El fuego</h2><table class="stack"><thead><tr><th>Para qué</th><th>Cómo</th></tr></thead><tbody>
+ <tr><td>Sellar y dorar</td><td>Fuego vivo con llama alta bajo el centro del disco. Si al echar una gota de agua salta y se evapora al instante, está listo.</td></tr>
+ <tr><td>Guisos y estofados</td><td>Brasa pareja y algunos leños chicos; agregá de a poco para no tener picos. El centro hierve y los bordes mantienen caliente.</td></tr>
+ <tr><td>Leña</td><td>Leña dura (algarrobo, quebracho, frutales secos) dura más y da brasa pareja. Orientativo: 4 a 5 kg por hora de cocción.</td></tr>
+ <tr><td>Tamaño del disco</td><td>Orientativo: 50 cm rinde para 8 a 10 personas; 60 cm, para 12 a 15.</td></tr>
+ <tr><td>Plancheta</td><td>Calentala 10 a 15 minutos antes. Prueba: una gota de agua tiene que bailar sobre la superficie.</td></tr></tbody></table>
+ <h2>Cuidado del disco y la plancheta</h2><table class="stack"><thead><tr><th>Momento</th><th>Qué hacer</th></tr></thead><tbody>
+ <tr><td>Curado (nuevo)</td><td>Lavá, secá al fuego y pintá con una capa fina de aceite o grasa. Calentá hasta que humee y deje de humear. Repetí 3 veces.</td></tr>
+ <tr><td>Después de usar</td><td>Todavía tibio: raspá, pasá agua caliente sin detergente, secá al fuego y dejá una capa finita de aceite.</td></tr>
+ <tr><td>Si se oxidó</td><td>Lija o virulana hasta sacar el óxido y volvé a curar.</td></tr></tbody></table>
+ <h2>Sin TACC: cuidados</h2><p>Usá solo productos con el logo oficial “Sin TACC”: caldos, condimentos, embutidos, salsas, cerveza y helado suelen tener gluten oculto. Antes de cocinar para una persona celíaca, limpiá bien el disco y usá utensilios aparte. Si en la misma juntada hay pan común, cociná primero lo sin TACC.</p>
+ <h2>Temperaturas seguras (centro de la pieza)</h2><table class="stack"><thead><tr><th>Carne</th><th>Mínimo</th></tr></thead><tbody>
+ <tr><td>Pollo y aves</td><td>74 °C</td></tr><tr><td>Carne picada y hamburguesas</td><td>71 °C</td></tr><tr><td>Cerdo (cortes enteros)</td><td>63 °C y 3 minutos de reposo</td></tr><tr><td>Vaca (cortes enteros)</td><td>63 °C para cocido; jugoso es decisión de cada uno</td></tr><tr><td>Pescado</td><td>63 °C o hasta que se separe en lascas</td></tr></tbody></table>
+ <h2>Sustitutos de emergencia</h2><table class="stack"><thead><tr><th>Si no tenés</th><th>Usá</th></tr></thead><tbody>
+ <tr><td>Vino blanco</td><td>Caldo con unas gotas de limón o vinagre de manzana</td></tr><tr><td>Vino tinto</td><td>Caldo de carne con una cucharada de extracto de tomate</td></tr>
+ <tr><td>Crema de leche</td><td>Queso crema con un poco de leche, o leche de coco</td></tr><tr><td>Azafrán</td><td>Cúrcuma con una pizca de pimentón</td></tr>
+ <tr><td>Salsa de soja</td><td>Tamari (sin TACC) o caldo concentrado con un poco de azúcar mascabo</td></tr><tr><td>Hongos de pino</td><td>Champiñones bien dorados</td></tr>
+ <tr><td>Panceta</td><td>Pimentón ahumado (versión vegetariana)</td></tr><tr><td>Huevo (para ligar)</td><td>Una cucharada de semillas de lino molidas con 3 de agua</td></tr></tbody></table>
+ </div>`;
+}
+
+/* ---------- mis recetas y archivo ---------- */
+function vMias(){
+ const P=S.propias||[];
+ return `<div class="cols"><div>
+ <div class="box"><h2>Tu archivo</h2><p>Todo lo que agregás (recetas propias, favoritas, notas, videos y tu menú) se guarda <b>solo en este dispositivo</b>. Para tener una copia o pasárselo a otro, exportalo como archivo .json. La app se comparte siempre vacía.</p>
+ <div class="row"><button class="btn" id="exp">Exportar mi recetario (.json)</button><label class="btn s" style="margin:0;display:inline-flex;align-items:center;font-size:16px">Importar .json<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn s" id="pasteImp">Pegar JSON</button></div>
+ <p class="note">Al importar se suman las recetas y notas del archivo a las tuyas; no se borra nada.</p></div>
+ <div class="box"><h2>Tus recetas (${P.length})</h2>${P.length?`<ul class="ing">${P.map(r=>`<li><a href="#" data-open="${esc(r.id)}">${esc(r.n)}</a><span class="row" style="gap:6px"><button class="btn s" data-edit="${esc(r.id)}" style="min-height:36px;padding:6px 12px">Editar</button><button class="btn s" data-del="${esc(r.id)}" style="min-height:36px;padding:6px 12px">Borrar</button></span></li>`).join('')}</ul>`:'<p class="muted">Todavía no cargaste ninguna.</p>'}</div>
+ </div><div><div class="box">${formHtml()}</div></div></div>`;
+}
+let EDIT=null;
+function formHtml(){
+ const r=EDIT?get(EDIT):null,per=r?.per||4;
+ const ingT=r?r.i.map(([n,q,u])=>(q?nf(q*per,2).replace(/\./g,'')+' '+(u||'')+' ':'')+n).join('\n'):'';
+ const pT=r?r.p.map(([t,m])=>t+(m?` (${m} min)`:'')).join('\n'):'';
+ return `<h2>${r?'Editar receta':'Agregar una receta'}</h2><form id="frm">
+ <label for="fn">Nombre</label><input id="fn" type="text" required value="${esc(r?.n||'')}">
+ <div class="cols" style="gap:10px;margin-top:10px"><div><label for="ft">Se hace en</label><select id="ft"><option value="disco">Disco</option><option value="plancha" ${r?.t==='plancha'?'selected':''}>Plancheta</option></select></div>
+ <div><label for="fc">Categoría</label><select id="fc">${Object.entries(CATS).map(([k,l])=>`<option value="${k}" ${r?.c===k?'selected':''}>${l}</option>`).join('')}</select></div>
+ <div><label for="ff">Dificultad</label><select id="ff">${[1,2,3].map(x=>`<option value="${x}" ${r?.f===x?'selected':''}>${DIF[x]}</option>`).join('')}</select></div>
+ <div><label for="fm">Minutos</label><input id="fm" type="number" min="5" value="${r?.m||60}"></div>
+ <div><label for="fp">Para cuántas personas son las cantidades</label><input id="fp" type="number" min="1" value="${per}"></div>
+ <div><label>Apta para</label>${Object.entries(DIET).map(([k,l])=>`<label style="display:flex;gap:8px;font-weight:400;align-items:center"><input type="checkbox" class="fd" value="${k}" ${(r?.d||[]).includes(k)?'checked':''}>${l}</label>`).join('')}</div></div>
+ <label for="fds" style="margin-top:10px">Descripción corta</label><input id="fds" type="text" value="${esc(r?.desc||'')}">
+ <label for="fi" style="margin-top:10px">Ingredientes, uno por línea</label><textarea id="fi" placeholder="1,5 kg pollo trozado&#10;2 u cebolla&#10;200 ml vino blanco&#10;sal y pimienta">${esc(ingT)}</textarea>
+ <p class="note">Unidades que entiende: g, kg, ml, l, u, dte, cda, cdta, atado. Lo que no tiene número queda “a gusto”. La sección de compra se adivina por el nombre.</p>
+ <label for="fs" style="margin-top:10px">Pasos, uno por línea (podés poner “(15 min)” para el temporizador)</label><textarea id="fs">${esc(pT)}</textarea>
+ <label for="fv" style="margin-top:10px">Tip o secreto</label><input id="fv" type="text" value="${esc(r?.tip||'')}">
+ <label for="fy" style="margin-top:10px">Link de video (opcional)</label><input id="fy" type="url" value="${esc(r?.video||'')}">
+ <div class="row" style="margin-top:14px"><button class="btn" type="submit">${r?'Guardar cambios':'Agregar receta'}</button>${r?'<button class="btn s" type="button" id="cancelEd">Cancelar</button>':''}</div></form>`;
+}
+const GUESS=[['C',/carne|pollo|cerdo|bondiola|vac[ií]o|matambre|chorizo|cordero|chivo|bife|entra[ñn]a|nalga|osobuco|falda|costilla|lomo|picada|morcilla|chinchul|molleja|pechuga|muslo/],['P',/langostin|salm[oó]n|trucha|merluza|calamar|mejill|camar|pescado|abadejo|mariscos|pulpo/],['V',/cebolla|tomate|papa|morr[oó]n|ajo|zanahoria|zapallo|calabaza|verdeo|perejil|lim[oó]n|lechuga|batata|choclo|berenjena|zucchini|hongo|champi|espinaca|br[oó]coli|repollo|palta|banana|anan[aá]|romero|albahaca|apio|puerro|naranja|manzana/],['F',/queso|crema|leche|manteca|jam[oó]n|huevo|panceta|salame|mozzarella|ricota|yogur|provol/],['Pa',/\bpan\b|baguet|tortilla|fugazza/],['B',/vino|cerveza|ron|fernet|whisky|sidra|malbec/],['D',/sin tacc|semillas|almendra|nuez|nueces|tofu|coco|ch[ií]a|quinoa/]];
+const guess=n=>{const t=norm(n);for(const [s,re] of GUESS)if(re.test(t))return s;return 'A'};
+function parseIng(txt,per){
+ return txt.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
+  const m=l.match(/^([\d.,\/]+)\s*(kg|g|ml|l|lt|u|un|unid|unidades|dte|dientes?|cda|cdas|cdta|cdtas|atados?)?\.?\s+(.+)$/i);
+  if(!m)return [l,0,'',guess(l)];
+  let q=m[1].includes('/')?(([a,b])=>a/b)(m[1].split('/').map(Number)):parseFloat(m[1].replace(/\./g,'').replace(',','.'));
+  let u=(m[2]||'u').toLowerCase();
+  if(u==='kg'){u='g';q*=1000}else if(u==='l'||u==='lt'){u='ml';q*=1000}else if(/^un|^unid/.test(u))u='u';else if(/^dient/.test(u))u='dte';else if(/^cdas?$/.test(u))u='cda';else if(/^cdtas?$/.test(u))u='cdta';else if(/^atado/.test(u))u='atado';
+  return [m[3],isFinite(q)?q/per:0,u,guess(m[3])];
+ });
+}
+function submitForm(e){
+ e.preventDefault();
+ const per=Math.max(1,+$('#fp').value||4),n=$('#fn').value.trim();if(!n)return;
+ const id=EDIT||('propia-'+Date.now().toString(36));
+ const r={id,own:true,n,t:$('#ft').value,c:$('#fc').value,f:+$('#ff').value,m:+$('#fm').value||60,per,desc:$('#fds').value.trim(),
+  d:[...document.querySelectorAll('.fd:checked')].map(x=>x.value),
+  i:parseIng($('#fi').value,per),
+  p:$('#fs').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/\((\d+)\s*min\)/i);return [l.replace(/\s*\(\d+\s*min\)/i,''),m?+m[1]:0]}),
+  tip:$('#fv').value.trim(),video:$('#fy').value.trim(),vino:'',fuego:''};
+ S.propias=(S.propias||[]).filter(x=>x.id!==id).concat(r);save();EDIT=null;toast('Receta guardada');go('receta',id);
+}
+
+/* ---------- export / import ---------- */
+function exportJson(){
+ const data=JSON.stringify({app:'disco-plancheta',version:1,exportado:new Date().toISOString(),datos:{fav:S.fav,notas:S.notas,videos:S.videos,propias:S.propias,menu:S.menu,com:S.com}},null,1);
+ let ok=false;
+ if(!framed){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='mi-recetario-disco.json';document.body.appendChild(a);a.click();a.remove();ok=true}catch(e){}}
+ else if(DL){DL.save({filename:'mi-recetario-disco.json',data:new Blob([data],{type:'application/json'})}).then(()=>toast('Archivo guardado')).catch(()=>{});ok=true}
+ modal(`<h2>Exportar recetario</h2>${ok?'<p>Se descargó <b>mi-recetario-disco.json</b>. También podés copiar el contenido:</p>':'<p>Acá no se pueden descargar archivos. Copiá el texto y pegalo en un archivo nuevo llamado <b>mi-recetario-disco.json</b> (o mandalo por WhatsApp o mail).</p>'}
+ <textarea id="expT" readonly style="min-height:200px;font-size:13px">${esc(data)}</textarea><div class="row" style="margin-top:12px"><button class="btn" id="cpExp">Copiar</button><button class="btn s" data-close>Cerrar</button></div>`);
+}
+function importData(txt){
+ let o;try{o=JSON.parse(txt)}catch(e){toast('Ese archivo no es un JSON válido');return}
+ const d=o.datos||o;if(!d||typeof d!=='object'){toast('No encontré datos del recetario');return}
+ const prop=(Array.isArray(d.propias)?d.propias:[]).filter(r=>r&&r.id&&r.n&&Array.isArray(r.i)&&Array.isArray(r.p)).map(r=>Object.assign(r,{own:true}));
+ const ids=new Set(prop.map(r=>r.id));
+ S.propias=(S.propias||[]).filter(r=>!ids.has(r.id)).concat(prop);
+ ['fav','notas','videos'].forEach(k=>{if(d[k]&&typeof d[k]==='object')S[k]=Object.assign({},S[k],d[k])});
+ save();closeModal();toast(`Importado: ${prop.length} receta${prop.length===1?'':'s'} propias`);render();
+}
+
+/* ---------- modal, ruleta, cocina ---------- */
+function modal(h){$('#dlg').innerHTML=h;$('#ov').classList.add('on')}
+function closeModal(){$('#ov').classList.remove('on')}
+function ruleta(){
+ const L=filtered();if(!L.length){toast('No hay recetas con esos filtros');return}
+ modal(`<h2>¿Qué cocino hoy?</h2><div class="ru" id="ru"></div><div class="row"><button class="btn" id="ruGo" disabled>Ver la receta</button><button class="btn s" id="ruAgain">Otra vez</button><button class="btn s" data-close>Cerrar</button></div>`);
+ let i=0,pick=L[Math.floor(Math.random()*L.length)];const el=$('#ru'),red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const tick=()=>{if(i++<(red?0:16)){el.textContent=L[Math.floor(Math.random()*L.length)].n;setTimeout(tick,60+i*12)}else{el.textContent=pick.n;$('#ruGo').disabled=false;$('#ruGo').dataset.open=pick.id}};tick();
+}
+let cook=null,wl=null;
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.3,a.currentTime+t);o.start(a.currentTime+t);o.stop(a.currentTime+t+.22)})}catch(e){}}
+function startCook(id){cook={id,s:0,left:0,iv:null};$('#cook').classList.add('on');try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>wl=w).catch(()=>{})}catch(e){}drawCook()}
+function stopCook(){if(!cook)return;clearInterval(cook.iv);cook=null;$('#cook').classList.remove('on');try{wl&&wl.release()}catch(e){}wl=null}
+function drawCook(){
+ const r=get(cook.id),st=r.p[cook.s],mm=st[1];
+ $('#cook').innerHTML=`<div class="row" style="justify-content:space-between"><b>${esc(r.n)}</b><button class="btn s" id="cExit">Salir</button></div>
+ <div class="tx"><div class="n">Paso ${cook.s+1} de ${r.p.length}</div><p>${esc(st[0])}</p>
+ ${mm?`<div><div class="big" id="cT">${cook.left?fmt(cook.left):mm+':00'}</div><button class="btn v" id="cTm">${cook.iv?'Pausar':'Arrancar temporizador'}</button></div>`:''}</div>
+ <div class="nav"><button class="btn s" id="cPrev" ${cook.s?'':'disabled'}>Anterior</button><button class="btn" id="cNext">${cook.s<r.p.length-1?'Siguiente':'¡A comer!'}</button></div>`;
+}
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function cookTimer(){
+ const mm=get(cook.id).p[cook.s][1];
+ if(cook.iv){clearInterval(cook.iv);cook.iv=null;drawCook();return}
+ if(!cook.left)cook.left=mm*60;
+ cook.iv=setInterval(()=>{cook.left--;const e=$('#cT');if(e)e.textContent=fmt(cook.left);if(cook.left<=0){clearInterval(cook.iv);cook.iv=null;cook.left=0;beep();toast('¡Tiempo cumplido!');drawCook()}},1000);drawCook();
+}
+function stepTimer(b){
+ const j=b.dataset.tm,mm=+b.dataset.min;
+ if(timers[j]){clearInterval(timers[j].iv);delete timers[j];b.classList.remove('run');b.textContent=`Temporizador ${mm} min`;return}
+ let left=mm*60;b.classList.add('run');b.textContent=fmt(left);
+ timers[j]={iv:setInterval(()=>{left--;b.textContent=fmt(left);if(left<=0){clearInterval(timers[j].iv);delete timers[j];b.classList.remove('run');b.textContent='¡Listo!';beep()}},1000)};
+}
+const clearTimers=()=>{Object.values(timers).forEach(t=>clearInterval(t.iv));timers={}};
+
+/* ---------- render y eventos ---------- */
+function render(){
+ tabs();clearTimers();
+ const v={recetas:vRecetas,receta:vReceta,menu:vMenu,guia:vGuia,mias:vMias}[V.tab];
+ $('#app').innerHTML=v();
+ const f=$('#frm');if(f)f.addEventListener('submit',submitForm);
+}
+let qT;
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id==='q'||t.id==='hel'){F[t.id]=t.value;clearTimeout(qT);qT=setTimeout(()=>{const id=t.id,p=t.selectionStart;render();const n=$('#'+id);n.focus();try{n.setSelectionRange(p,p)}catch(x){}},250)}
+ if(t.dataset.nota){S.notas[t.dataset.nota]=t.value;save()}
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.id==='dif'||t.id==='max'){F[t.id]=+t.value;render()}
+ if(t.dataset.tengo!==undefined){S.tengo[t.dataset.tengo]=t.checked;if(!t.checked)delete S.tengo[t.dataset.tengo];save();t.closest('label').classList.toggle('ok',t.checked);const a=document.querySelector('a[href^="https://wa.me"]');if(a)a.href='https://wa.me/?text='+encodeURIComponent(shopText(shopFor(S.menu.filter(get)),'Compras para la juntada'))}
+ if(t.id==='imp'&&t.files[0]){const rd=new FileReader();rd.onload=()=>importData(rd.result);rd.readAsText(t.files[0]);t.value=''}
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,a,[data-close]');if(!b)return;const d=b.dataset;
+ if(d.tab){e.preventDefault();go(d.tab);return}
+ if(d.open){e.preventDefault();closeModal();go('receta',d.open);return}
+ if(d.back!==undefined){go('recetas');return}
+ if(d.fav){S.fav[d.fav]=!S.fav[d.fav];if(!S.fav[d.fav])delete S.fav[d.fav];save();b.innerHTML=ico(S.fav[d.fav]);if(F.fav&&V.tab==='recetas')render();return}
+ if(d.f){F[d.f]=F[d.f]===d.v&&d.v?'':d.v;render();return}
+ if(b.id==='ffav'){F.fav=!F.fav;render();return}
+ if(d.com){S.com[d.com]=Math.max(0,Math.min(99,S.com[d.com]+ +d.d));save();const y=scrollY;render();scrollTo(0,y);return}
+ if(d.menu){const i=S.menu.indexOf(d.menu);i<0?S.menu.push(d.menu):S.menu.splice(i,1);save();toast(i<0?'Sumada al menú':'Quitada del menú');const y=scrollY;render();scrollTo(0,y);return}
+ if(d.cook){startCook(d.cook);return}
+ if(d.tm!==undefined){stepTimer(b);return}
+ if(d.shop1){const it=shopFor([d.shop1]),r=get(d.shop1),txt=shopText(it,'Compras: '+r.n);modal(`<h2>Compras: ${esc(r.n)}</h2><p class="note">Para ${S.com.h} hombres, ${S.com.m} mujeres y ${S.com.n} niños.</p><div class="shop">${shopHtml(it,false)}</div><div class="row" style="margin-top:14px"><button class="btn" id="cp1">Copiar</button><a class="btn v" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">WhatsApp</a><button class="btn s" data-close>Cerrar</button></div>`);$('#cp1').onclick=()=>copy(txt);return}
+ if(d.vsave){const u=$('#vurl').value.trim();if(u&&!ytId(u)){toast('No reconozco ese link de YouTube');return}u?S.videos[d.vsave]=u:delete S.videos[d.vsave];save();toast('Video guardado');render();return}
+ if(d.close!==undefined){closeModal();return}
+ if(d.edit){EDIT=d.edit;render();scrollTo(0,$('#frm').getBoundingClientRect().top+scrollY-80);return}
+ if(d.del){const r=get(d.del);modal(`<h2>¿Borrar “${esc(r.n)}”?</h2><p>Se borra de este dispositivo. Si la exportaste antes, sigue en tu archivo .json.</p><div class="row"><button class="btn" id="delOk">Sí, borrar</button><button class="btn s" data-close>Cancelar</button></div>`);$('#delOk').onclick=()=>{S.propias=S.propias.filter(x=>x.id!==d.del);S.menu=S.menu.filter(x=>x!==d.del);save();closeModal();render()};return}
+ switch(b.id){
+  case 'ruleta':ruleta();break;
+  case 'ruAgain':ruleta();break;
+  case 'copyList':copy(shopText(shopFor(S.menu.filter(get)),'Compras para la juntada'));break;
+  case 'clrT':S.tengo={};save();render();break;
+  case 'geo':if(!navigator.geolocation){toast('Este navegador no comparte ubicación');break}
+   navigator.geolocation.getCurrentPosition(p=>{geo=[p.coords.latitude.toFixed(4),p.coords.longitude.toFixed(4)];render();toast('Ubicación activada')},()=>toast('No se pudo obtener la ubicación: Google Maps buscará “cerca de mí”'),{timeout:8000});break;
+  case 'exp':exportJson();break;
+  case 'cpExp':copy($('#expT').value);break;
+  case 'pasteImp':modal(`<h2>Pegar JSON</h2><textarea id="pT" style="min-height:200px" placeholder="Pegá acá el contenido del archivo"></textarea><div class="row" style="margin-top:12px"><button class="btn" id="pOk">Importar</button><button class="btn s" data-close>Cancelar</button></div>`);$('#pOk').onclick=()=>importData($('#pT').value);break;
+  case 'cancelEd':EDIT=null;render();break;
+  case 'cExit':stopCook();break;
+  case 'cPrev':clearInterval(cook.iv);cook.iv=null;cook.left=0;cook.s--;drawCook();break;
+  case 'cNext':clearInterval(cook.iv);cook.iv=null;cook.left=0;if(cook.s<get(cook.id).p.length-1){cook.s++;drawCook()}else{stopCook();toast('¡Buen provecho!')}break;
+  case 'cTm':cookTimer();break;
+ }
+});
+function copy(t){
+ try{navigator.clipboard.writeText(t).then(()=>toast('Copiado'),()=>fallbackCopy(t))}catch(e){fallbackCopy(t)}
+}
+function fallbackCopy(t){modal(`<h2>Copiá este texto</h2><textarea style="min-height:220px" readonly>${esc(t)}</textarea><div class="row" style="margin-top:12px"><button class="btn s" data-close>Cerrar</button></div>`);const x=$('#dlg textarea');x.focus();x.select()}
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();}
+ if(cook&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const b=$(e.key==='ArrowRight'?'#cNext':'#cPrev');if(b&&!b.disabled)b.click()}});
+let DL=null;try{window.claude&&window.claude.use&&window.claude.use('downloads').then(x=>{DL=x}).catch(()=>{})}catch(e){}
+render();
+}
+</script>
+<script>
+if('serviceWorker' in navigator && window.isSecureContext){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>
